@@ -15,9 +15,9 @@ let browser
 before(async () => { browser = await puppeteer.launch(await browserOptions(puppeteer)) })
 after(async () => { await browser?.close() })
 
-async function open(t, markup, path = "/listing.xhtml?q=lego+auto") {
+async function open(t, markup, path = "/listing.xhtml?q=lego+auto", gm) {
   const page = await browser.newPage()
-  t.after(() => page.close())
+  t.after(() => !page.isClosed() && page.close())
   const url = "https://www.alternate.de" + path
   assert.ok([...script.matchAll(/^\/\/ @match\s+(\S+)\*$/gm)].some(([, prefix]) => url.startsWith(prefix)))
   const body = `<!doctype html><title>LEGO 10358</title>
@@ -35,22 +35,24 @@ async function open(t, markup, path = "/listing.xhtml?q=lego+auto") {
       requests.push(options)
       return { abort: () => { options.aborted = true; options.onabort() } }
     }
-    window.reply = (index, status = 200, responseHeaders = "", url = requests[index].url) =>
+    window.reply = (index, status = 200, responseHeaders = "", url = requests[index].url, amount = "43.55") =>
       requests[index].onload({ status, responseHeaders, responseText:
-        `<link rel="canonical" href="${url}_lego"><meta itemprop="lowPrice" content="43.55">
+        `<link rel="canonical" href="${url}_lego"><meta itemprop="lowPrice" content="${amount}">
         <meta itemprop="priceCurrency" content="EUR">` })
 
     // Keep real layout and DOM observers. Advance only the userscript's timers.
     const timers = new Map()
     let now = 0, serial = 0
     performance.now = () => now
+    const epoch = new Date(2026, 11, 13, 9, 41, 5).getTime()
+    Date.now = () => epoch + now
     window.setTimeout = (fn, delay) => {
       timers.set(++serial, { fn, at: now + delay })
       return serial
     }
     window.clearTimeout = id => timers.delete(id)
-    window.tick = async ms => {
-      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+    window.tick = async (ms, frames = true) => {
+      if (frames) await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
       const end = now + ms
       for (;;) {
         const [id, task] = [...timers].sort((a, b) => a[1].at - b[1].at)[0] || []
@@ -64,6 +66,7 @@ async function open(t, markup, path = "/listing.xhtml?q=lego+auto") {
       return requests.map(r => r.url.split("/").pop())
     }
   })
+  if (gm) await gm.attach(page)
   await page.addScriptTag({ content: script })
   return page
 }
@@ -99,7 +102,7 @@ test("skips offscreen and briefly visible prices, then loads after scrolling sto
   assert.deepEqual(await labels(page), ["77242-1"])
 })
 
-test("duplicates share a request, a cloned grid reuses the result and expiry removes it", async t => {
+test("duplicates share a request and cloned cards can only reuse prices younger than 30 seconds", async t => {
   const page = await open(t, first + first, "/Klemmbausteine/Spielzeug/LEGO-Technic")
   assert.deepEqual(await tick(page, 300), ["42229-1"])
   await page.evaluate(() => grid.append(grid.firstElementChild.cloneNode(true)))
@@ -108,10 +111,16 @@ test("duplicates share a request, a cloned grid reuses the result and expiry rem
   await tick(page, 0)
   assert.deepEqual(await labels(page), Array(3).fill("42229-1"))
   await page.evaluate(() => grid.replaceWith(grid.cloneNode(true)))
-  assert.deepEqual(await tick(page, 299999), ["42229-1"])
+  assert.deepEqual(await tick(page, 29999), ["42229-1"])
   assert.equal((await labels(page)).length, 3)
-  assert.deepEqual(await tick(page, 1), ["42229-1"])
+  await tick(page, 1)
+  await page.evaluate(() => {
+    const current = document.querySelector(".grid-container")
+    current.replaceWith(current.cloneNode(true))
+  })
+  assert.deepEqual(await tick(page, 299), ["42229-1"])
   assert.deepEqual(await labels(page), [])
+  assert.deepEqual(await tick(page, 1), ["42229-1", "42229-1"])
 })
 
 test("late results cannot overwrite a recycled card, and new cards respect the delay", async t => {
@@ -208,4 +217,291 @@ test("a missing price affects just that set and repeated cards share the negativ
   await page.evaluate(() => reply(1))
   assert.deepEqual(await tick(page, 5000), ["42229-1", "77242-1"])
   assert.deepEqual(await labels(page), ["77242-1"])
+})
+
+const hide = page => page.evaluate(() => {
+  Object.defineProperty(document, "hidden", { configurable: true, value: true })
+  document.dispatchEvent(new Event("visibilitychange"))
+})
+const show = page => page.evaluate(() => {
+  delete document.hidden
+  document.dispatchEvent(new Event("visibilitychange"))
+})
+const badge = "[data-bm-listing]"
+
+test("the tooltip is reachable and shows the original response time", async t => {
+  const page = await open(t, first)
+  await tick(page, 2500)
+  await page.evaluate(() => reply(0))
+  await tick(page, 0)
+  await page.evaluate(() => grid.append(grid.firstElementChild.cloneNode(true)))
+  await tick(page, 6000)
+  const tips = await page.$$eval(badge, els => els.map(el => {
+    const rect = el.getBoundingClientRect()
+    return [el.title, document.elementFromPoint(rect.left + 4, rect.top + 4) === el]
+  }))
+  for (const [title, hoverable] of tips) {
+    assert.match(title, /09:41:07/)
+    assert.equal(hoverable, true)
+  }
+})
+
+test("continuously visible prices stay readable without polling, even across scroll events", async t => {
+  const page = await open(t, first + first)
+  await tick(page, 300)
+  await page.evaluate(() => reply(0))
+  await tick(page, 0)
+  assert.deepEqual(await tick(page, 300000), ["42229-1"])
+  await page.evaluate(() => document.dispatchEvent(new Event("scrollend")))
+  assert.deepEqual(await tick(page, 1000), ["42229-1"])
+  assert.deepEqual(await labels(page), ["42229-1", "42229-1"])
+})
+
+test("fresh lookups bypass the browser HTTP cache", async t => {
+  const page = await open(t, first)
+  await tick(page, 300)
+  assert.equal(await page.evaluate(() => requests[0].nocache), true)
+})
+
+test("an expired price refreshes on viewport re-entry, only after a fresh dwell", async t => {
+  const page = await open(t, first + '<div style="height:1500px"></div>')
+  await tick(page, 300)
+  await page.evaluate(() => reply(0))
+  await tick(page, 30000)
+  await page.evaluate(() => scrollTo(0, 900))
+  assert.deepEqual(await tick(page, 1000), ["42229-1"])
+  await page.evaluate(() => scrollTo(0, 0))
+  assert.deepEqual(await tick(page, 299), ["42229-1"])
+  assert.deepEqual(await labels(page), [])
+  assert.deepEqual(await tick(page, 1), ["42229-1", "42229-1"])
+  await page.evaluate(() => reply(1, 200, "", undefined, "39.99"))
+  await tick(page, 0)
+  assert.equal(await page.$eval(badge, el => el.textContent), "brickmerge 39,99 €")
+})
+
+test("returning to a tab respects the original 30-second deadline, including with suspended timers", async t => {
+  const page = await open(t, first)
+  await tick(page, 300)
+  await page.evaluate(() => reply(0))
+  await tick(page, 0)
+  await hide(page)
+  await tick(page, 29000)
+  await show(page)
+  assert.deepEqual(await tick(page, 999), ["42229-1"])
+  assert.deepEqual(await labels(page), ["42229-1"])
+  await hide(page)
+  await page.evaluate(() => { const clock = Date.now; Date.now = () => clock() + 10000 })
+  await show(page)
+  assert.deepEqual(await tick(page, 299), ["42229-1"])
+  assert.deepEqual(await labels(page), [])
+  assert.deepEqual(await tick(page, 1), ["42229-1", "42229-1"])
+})
+
+for (const status of [404, 410]) {
+  test("a " + status + " suppresses retries for five minutes, then allows a new lookup", async t => {
+    const page = await open(t, first)
+    await tick(page, 300)
+    await page.evaluate(status => reply(0, status), status)
+    await hide(page)
+    await tick(page, 297000)
+    await show(page)
+    assert.deepEqual(await tick(page, 2999), ["42229-1"])
+    await hide(page)
+    await tick(page, 1)
+    await show(page)
+    assert.deepEqual(await tick(page, 300), ["42229-1", "42229-1"])
+  })
+}
+
+// Two independent browser pages share only the manager APIs granted by the script.
+// Keep the manager data out of both page contexts, as it is in Tampermonkey.
+function manager() {
+  const tabs = new Map(), storage = new Map()
+  const grants = [...script.matchAll(/^\/\/ @grant\s+GM\.(\w+)/gm)].map(match => match[1])
+  return {
+    storage, tabs,
+    async attach(page) {
+      const id = tabs.size + 1
+      tabs.set(id, {})
+      await page.exposeFunction("managerCall", (method, key, value) => {
+        switch (method) {
+          case "getTab": return tabs.get(id)
+          case "getTabs": return Object.fromEntries(tabs)
+          case "saveTab": tabs.set(id, key); return
+          case "getValue": return storage.get(key) ?? value
+          case "setValue": storage.set(key, value); return
+          default: throw new Error("Missing test manager method: " + method)
+        }
+      })
+      await page.evaluate(grants => {
+        // Model two visible windows, even when Chrome backgrounds one test page.
+        Object.defineProperty(document, "hidden", { configurable: true, value: false })
+        document.addEventListener("visibilitychange", e => e.stopImmediatePropagation())
+        window.pendingManagerCalls = 0
+        window.GM = Object.fromEntries(grants.map(method => [method, async (...args) => {
+          pendingManagerCalls++
+          try { return await managerCall(method, ...args) }
+          finally { pendingManagerCalls-- }
+        }]))
+      }, grants)
+    }
+  }
+}
+
+async function pair(t, a = first, b = first) {
+  const gm = manager()
+  const pages = []
+  for (const markup of [a, b]) {
+    const page = await open(t, markup, "/listing.xhtml?q=lego", gm)
+    await tick(page, 0)
+    pages.push(page)
+  }
+  async function advance(ms) {
+    return Promise.all(pages.map(async page => {
+      await page.evaluate(ms => tick(ms, false), ms)
+      await page.waitForFunction(() => !pendingManagerCalls, { polling: 5, timeout: 2000 })
+      return page.evaluate(() => requests.length)
+    }))
+  }
+  return { pages, advance, gm }
+}
+
+test("two tabs share one in-flight request and the same original price timestamp", async t => {
+  const { pages, advance, gm } = await pair(t)
+  await advance(300)
+  // Allow for two simultaneous attempts to reserve the network slot.
+  const calls = await advance(1000)
+  assert.equal(calls[0] + calls[1], 1)
+  await pages[calls.indexOf(1)].evaluate(() => reply(0))
+  await advance(0)
+  await advance(1500)
+  await advance(0)
+  for (const page of pages) {
+    assert.deepEqual(await labels(page), ["42229-1"])
+    assert.match(await page.$eval(badge, el => el.title), /09:41:06/)
+  }
+  assert.doesNotMatch(JSON.stringify([...gm.storage]), /42229|43,55|brickmerge\.de/)
+})
+
+test("a second tab cannot start another set before the global spacing after a reply", async t => {
+  const { pages, advance } = await pair(t, first, "")
+  await advance(300)
+  await pages[0].evaluate(() => reply(0))
+  await advance(0)
+  await pages[1].evaluate(html => { grid.innerHTML = html }, second)
+  await tick(pages[1], 0)
+  assert.deepEqual(await advance(4999), [1, 0])
+  assert.deepEqual(await advance(1), [1, 1])
+})
+
+test("a 429 in one tab also pauses the other tab until Retry-After", async t => {
+  const { pages, advance } = await pair(t, first, "")
+  await advance(300)
+  await pages[0].evaluate(() => reply(0, 429, "Retry-After: 120\r\n"))
+  await advance(0)
+  await pages[1].evaluate(html => { grid.innerHTML = html }, second)
+  await tick(pages[1], 0)
+  assert.deepEqual(await advance(119999), [1, 0])
+  assert.deepEqual(await advance(1), [1, 1])
+})
+
+test("a negative result is shared across tabs without copying a price or a product page", async t => {
+  const { pages, advance } = await pair(t, first, "")
+  await advance(300)
+  await pages[0].evaluate(() => reply(0, 404))
+  await advance(0)
+  await pages[1].evaluate(html => { grid.innerHTML = html }, first)
+  await tick(pages[1], 0)
+  assert.deepEqual(await advance(90000), [1, 0])
+  assert.deepEqual(await labels(pages[1]), [])
+})
+
+test("the rolling minute follows a user across tabs even after closing the first tab", async t => {
+  const items = Array.from({ length: 6 }, (_, i) => card(42220 + i)).join("")
+  const { pages, advance, gm } = await pair(t, items, "")
+  await advance(300)
+  for (let i = 0; i < 6; i++) {
+    await pages[0].evaluate(i => reply(i), i)
+    await advance(0)
+    await advance(5000)
+  }
+  await pages.shift().close()
+  gm.tabs.delete(1)
+  await pages[0].evaluate(html => { grid.innerHTML = html }, second)
+  await tick(pages[0], 0)
+  assert.deepEqual(await advance(29999), [0])
+  assert.deepEqual(await advance(1), [1])
+})
+
+test("a cached set further down the visible list does not wait behind an uncached set", async t => {
+  const { pages, advance } = await pair(t, second, "")
+  await advance(300)
+  await pages[0].evaluate(() => reply(0))
+  await advance(0)
+  await pages[1].evaluate(html => { grid.innerHTML = html }, first + second)
+  await tick(pages[1], 0)
+  await advance(300)
+  assert.deepEqual(await advance(0), [1, 0])
+  assert.deepEqual(await labels(pages[1]), ["77242-1"])
+})
+
+test("a newly visible card reuses another tab’s price during a rate pause", async t => {
+  const { pages, advance } = await pair(t, first, "")
+  await advance(300)
+  await pages[0].evaluate(() => reply(0))
+  await advance(0)
+  await pages[1].evaluate(html => { grid.innerHTML = html }, second)
+  await tick(pages[1], 0)
+  await advance(300)
+  await pages[1].evaluate(html => { grid.insertAdjacentHTML("beforeend", html) }, first)
+  await tick(pages[1], 0)
+  await advance(300)
+  assert.deepEqual(await advance(0), [1, 0])
+  assert.deepEqual(await labels(pages[1]), ["42229-1"])
+})
+
+test("a tab waiting for a shared quote retains its remaining lifetime, including after the producer closes", async t => {
+  const { pages, advance, gm } = await pair(t, first, "")
+  await advance(300)
+  await pages[0].evaluate(() => reply(0))
+  await advance(0)
+  await advance(27000)
+  await pages[1].evaluate(html => { grid.innerHTML = html }, first)
+  await tick(pages[1], 0)
+  await advance(300)
+  await advance(0)
+  assert.deepEqual(await labels(pages[1]), ["42229-1"])
+  await pages.shift().close()
+  gm.tabs.delete(1)
+  await advance(2700)
+  await pages[0].evaluate(html => { grid.innerHTML = html }, first)
+  await tick(pages[0], 0)
+  assert.deepEqual(await advance(300), [1])
+  assert.deepEqual(await labels(pages[0]), [])
+})
+
+test("expired tab data is discarded even without further browsing, while the visible quote remains", async t => {
+  const { pages, advance, gm } = await pair(t, first, "")
+  await advance(300)
+  await pages[0].evaluate(() => reply(0))
+  await advance(0)
+  assert.match(JSON.stringify([...gm.tabs.values()]), /43,55/)
+  await advance(30000)
+  assert.doesNotMatch(JSON.stringify([...gm.tabs.values()]), /43,55|42229/)
+  assert.deepEqual(await labels(pages[0]), ["42229-1"])
+})
+
+test("closing the tab making a request cannot permanently block its waiting peer", async t => {
+  const { pages, advance, gm } = await pair(t, first, "")
+  assert.deepEqual(await advance(300), [1, 0])
+  await pages[1].evaluate(html => { grid.innerHTML = html }, first)
+  await tick(pages[1], 0)
+  assert.deepEqual(await advance(300), [1, 0])
+  await pages.shift().close()
+  gm.tabs.delete(1)
+  assert.deepEqual(await advance(5000), [1])
+  await pages[0].evaluate(() => reply(0))
+  await advance(0)
+  await advance(0)
+  assert.deepEqual(await labels(pages[0]), ["42229-1"])
 })

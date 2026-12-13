@@ -34,9 +34,20 @@ Bei [Thalia](https://www.thalia.de/suche?sq=lego%20technic) und [bücher.de](htt
 
 Bei [eBay](https://www.ebay.de/sch/i.html?_nkw=lego+technic) zeigt `brickmerge neu` den Vergleich für eindeutig bezeichnete LEGO-Sets mit fünfstelliger Setnummer. Erkennbare Auktionen, Preisbereiche und Zubehörangebote werden übersprungen.
 
-Der Vergleich startet, sobald mindestens die Hälfte des Shoppreises für 300 ms sichtbar ist. Pro Seite läuft nur eine Abfrage gleichzeitig, mit mindestens fünf Sekunden Pause und höchstens sechs Starts pro Minute. Daher erscheinen die Preise nach und nach. Karten mit Tastaturfokus oder unter dem Mauszeiger haben Vorrang. Beim schnellen Scrollen fallen noch ausstehende Vergleiche für ausgeblendete Karten weg.
+### Wie aktuell ist der Preis?
 
-Doppelte und nachgeladene Karten teilen sich den Preis bis zu fünf Minuten lang innerhalb derselben Seite. Das Script speichert keine Produktseiten. Die Listenansicht verwendet ausschließlich die Preisquelle `website`.
+Der Vergleich startet, wenn mindestens die Hälfte des Shoppreises 300 ms lang sichtbar ist. Karten mit Tastaturfokus oder unter dem Mauszeiger haben Vorrang. Beim schnellen Scrollen fallen ausstehende Vergleiche für ausgeblendete Karten weg. Die Listenansicht verwendet die öffentlichen Produktseiten von Brickmerge über die Preisquelle `website`.
+
+* **30 Sekunden ab dem Abruf** können weitere Karten desselben Sets den Preis übernehmen. Die Frist beginnt dabei nicht von vorn. Auch nachgeladene Karten und andere Shop-Tabs profitieren davon.
+* **Beim erneuten Einblenden** einer Karte oder eines Tabs prüft das Script die Frist. Ist sie abgelaufen, verschwindet der alte Preis und das Script fragt ihn erneut ab, sobald die Warteschlange es zulässt.
+* **Beim Lesen** bleibt ein durchgehend sichtbarer Preis stehen. Es gibt keine laufenden Aktualisierungen im Hintergrund. Bewege den Mauszeiger über den Vergleichspreis, um Datum und Uhrzeit des Abrufs zu sehen.
+* **Fünf Minuten** wartet das Script bei einem fehlenden Set oder einem bestätigten Set ohne Angebot. Netzwerkfehler lösen stattdessen eine Pause aus. Eine vom Server angeforderte längere Wartezeit hat Vorrang.
+
+### Mehrere Tabs
+
+Mit Tampermonkey teilen sich die Shoplisten eines Profils eine laufende Abfrage für dasselbe Set. Es läuft höchstens eine Listenabfrage gleichzeitig, mit mindestens fünf Sekunden Pause nach der Antwort und maximal sechs Starts innerhalb von 60 Sekunden. Das gilt auch beim Wechsel zwischen Shops.
+
+Das Script benötigt dafür die Tampermonkey-Funktionen `GM.getTab`, `GM.saveTab`, `GM.getTabs`, `GM.getValue` und `GM.setValue`. Die Tabdaten enthalten die kurzzeitig nutzbaren Setnummern, Preise und Abrufzeiten. Für die Abfragegrenzen speichert das Script dauerhaft nur Zeitangaben. Es speichert keine Produktseiten. Fehlen die benötigten Funktionen, gelten Cache und Abfragegrenzen innerhalb der einzelnen Seite.
 
 ## Unterstützte Online Shops
 

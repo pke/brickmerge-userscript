@@ -101,6 +101,11 @@
 // @downloadURL    https://raw.githubusercontent.com/pke/brickmerge-userscript/master/brickmerge.user.js
 // @run-at         document-end
 // @grant          GM_xmlhttpRequest
+// @grant          GM.getTab
+// @grant          GM.saveTab
+// @grant          GM.getTabs
+// @grant          GM.getValue
+// @grant          GM.setValue
 // @connect        www.brickmerge.de
 // @connect        brickmerge-userscript.hypermedia.rocks
 // ==/UserScript==
@@ -114,9 +119,9 @@
 
     // Browser tests can also run the script without a userscript manager.
     const request = typeof GM_xmlhttpRequest === "function" ? GM_xmlhttpRequest :
-      async ({ url, headers, timeout, onload, onerror }) => {
+      async ({ url, headers, timeout, nocache, onload, onerror }) => {
         try {
-          const response = await fetch(url, { headers, signal: AbortSignal.timeout(timeout) });
+          const response = await fetch(url, { headers, cache: nocache ? "no-store" : "default", signal: AbortSignal.timeout(timeout) });
           onload({
             status: response.status, responseText: await response.text(),
             responseHeaders: "Retry-After: " + (response.headers.get("Retry-After") || ""),
@@ -830,7 +835,7 @@
           handle?.abort?.();
         }, 15000);
         const options = {
-          method: "GET", url: websiteUrl(id), anonymous: true, timeout: 15000,
+          method: "GET", url: websiteUrl(id), anonymous: true, nocache: true, timeout: 15000,
           onabort: failed, onerror: failed, ontimeout: failed,
           onload({ status, responseText, responseHeaders = "" }) {
             if (finished) return;
@@ -880,7 +885,7 @@
           font: 600 .8125rem/1.35 system-ui, sans-serif;
           color: #830020;
           background: #ffeaef;
-          pointer-events: none;
+          pointer-events: auto;
         }
         #search [data-bm-listing], [data-test="mms-cofr-product-card"] [data-bm-listing] { font-size: 13px; margin: 3px 0; padding: 2px 5px; }
         /* Wrap below the shop price in the narrow desktop price column. */
@@ -891,28 +896,40 @@
           [data-bm-listing] { color: #ffd5df; background: #500d1e; }
         }`;
 
-      function render({ card, price, id }, value) {
-        if (card.querySelector(badge)) return;
+      function render(item, entry) {
+        if (item.label?.isConnected && item.fetchedAt === entry.at) return;
         if (!css.isConnected) document.head.append(css);
-        const label = document.createElement("span");
-        label.dataset.bmListing = id;
-        label.textContent = priceLabel + " " + value;
-        place(card, price, label);
+        const label = item.label || document.createElement("span");
+        item.label = label;
+        item.fetchedAt = entry.at;
+        label.dataset.bmListing = item.id;
+        label.textContent = priceLabel + " " + entry.price;
+        label.title = "Brickmerge · Abgerufen am " + new Date(entry.at).toLocaleString("de-DE");
+        if (!label.isConnected) place(item.card, item.price, label);
       }
 
-      function forget(id) {
-        clearTimeout(cache.get(id)?.timer);
+      function remember(id, price, at) {
+        const entry = { price, at, expires: at + (price ? 30000 : 5 * minute) };
+        if (cache.size >= 64) cache.delete(cache.keys().next().value);
+        cache.set(id, entry);
+        setTimeout(() => {
+          if (cache.get(id) === entry) cache.delete(id);
+        }, Math.max(0, entry.expires - Date.now()));
+      }
+
+      function fresh(id) {
+        const entry = cache.get(id);
+        const now = Date.now();
+        if (entry && now >= entry.at && now < entry.expires) return entry;
         cache.delete(id);
-        for (const label of document.querySelectorAll(badge)) {
-          if (label.dataset.bmListing === id) label.remove();
-        }
       }
 
-      function remember(id, price) {
-        if (cache.size >= 64) forget(cache.keys().next().value);
-        // Share only the formatted value within this document. Never store the response.
-        const lifetime = price ? 5 * minute : minute;
-        cache.set(id, { price, timer: setTimeout(() => forget(id), lifetime) });
+      function enter(item) {
+        item.readyAt = performance.now() + dwell;
+        item.checkShared = shared;
+        // A continuously visible quote stays readable with its original timestamp.
+        // On return check wall time, even if the browser suspended background timers.
+        if (item.label && !fresh(item.id)?.price) item.label.remove();
       }
 
       function schedule() {
@@ -920,19 +937,146 @@
         if (!document.hidden) timer = setTimeout(pump, 0);
       }
 
-      async function load(id) {
-        busy = true;
-        starts.push(performance.now());
-        const result = await requestListingPrice(id);
-        busy = false;
-        nextStart = performance.now() + Math.max(5000, result.pause || 0);
+      const shared = typeof GM !== "undefined" &&
+        ["getTab", "saveTab", "getTabs", "getValue", "setValue"].every(name => typeof GM[name] === "function");
+      const rateKey = "brickmerge.listing.rate";
+      const token = shared && crypto.randomUUID();
+
+      function retryIn(ms) {
+        nextStart = performance.now() + ms;
+      }
+
+      function finish(id, result, at) {
         stopped = Boolean(result.stop);
-        if (result.price || result.missing) remember(id, result.price);
+        if (result.price || result.missing) remember(id, result.price, at);
         else {
           // A failed request must not keep retrying while the card stays in view.
           for (const item of visible) if (item.id === id) item.readyAt = Infinity;
         }
-        schedule();
+      }
+
+      function stillWanted(id) {
+        return !document.hidden && [...visible].some(item => item.id === id &&
+          item.readyAt <= performance.now() && isCurrent(item));
+      }
+
+      // Each tab writes only its own slot. A contender first announces itself, then
+      // verifies ownership after promotion. A late contender cannot evict a running
+      // request. A closed tab disappears and a suspended tab loses its lease.
+      async function available(id, promoted = false) {
+        const tabs = Object.values(await GM.getTabs());
+        const now = Date.now();
+        // A single snapshot can fill other visible cards even during a rate pause.
+        const ids = new Set();
+        for (const item of visible) {
+          item.checkShared = false;
+          ids.add(item.id);
+        }
+        let taken = false;
+        for (const tab of tabs) {
+          const lock = tab.bmLock;
+          if (lock && lock.token !== token && lock.until > now &&
+              (lock.active || (!promoted && lock.token < token))) taken = true;
+          for (const quote of tab.bmQuotes || []) {
+            if (ids.has(quote.id) && quote.at <= now && quote.expires > now &&
+                (cache.get(quote.id)?.at ?? 0) < quote.at) {
+              remember(quote.id, quote.price, quote.at);
+            }
+          }
+        }
+        if (fresh(id)) return false;
+        if (taken) {
+          retryIn(400 + Math.random() * 200);
+          return false;
+        }
+        return true;
+      }
+
+      // Expiration never starts a price request. Do not overwrite an in-flight
+      // reservation when its response and the cleanup timer arrive together.
+      let cleanupTimer;
+      function planCleanup(tab) {
+        clearTimeout(cleanupTimer);
+        if (!tab.bmQuotes.length) return;
+        const expires = Math.min(...tab.bmQuotes.map(q => q.expires));
+        cleanupTimer = setTimeout(cleanup, Math.max(0, expires - Date.now()));
+      }
+
+      async function cleanup() {
+        try {
+          const tab = await GM.getTab();
+          if (busy) {
+            cleanupTimer = setTimeout(cleanup, 1000);
+            return;
+          }
+          if (!tab.bmQuotes || tab.bmLock) return;
+          tab.bmQuotes = tab.bmQuotes.filter(q => q.expires > Date.now());
+          planCleanup(tab);
+          await GM.saveTab(tab);
+        } catch {
+          // A suspended or unloaded tab may lose the manager connection.
+          // Readers always check the absolute deadline independently.
+        }
+      }
+
+      async function sharedLoad(id) {
+        if (!await available(id) || performance.now() < nextStart || !stillWanted(id)) return;
+        const tab = await GM.getTab();
+        const until = Date.now() + 20000;
+        tab.bmQuotes = (tab.bmQuotes || []).filter(q => q.expires > Date.now());
+        tab.bmLock = { token, until, active: false };
+        await GM.saveTab(tab);
+        try {
+          if (!await available(id)) return;
+          tab.bmLock.active = true;
+          await GM.saveTab(tab);
+          if (!await available(id, true)) return;
+
+          // Only timestamps survive closed tabs. Neither IDs nor prices are persistent.
+          const rate = await GM.getValue(rateKey, { starts: [], next: 0 });
+          const now = Date.now();
+          const recent = rate.starts.filter(at => at > now - minute);
+          const due = Math.max(rate.next, recent.length >= 6 ? recent[0] + minute : 0);
+          if (due > now) return retryIn(due - now);
+          if (!stillWanted(id) || now >= until) return;
+
+          recent.push(now);
+          await GM.setValue(rateKey, { starts: recent, next: now + 5000 });
+          if (!stillWanted(id) || Date.now() >= until) return;
+          const result = await requestListingPrice(id);
+          const at = Date.now();
+          if (at >= until) return;
+          finish(id, result, at);
+          const entry = fresh(id);
+          if (entry) tab.bmQuotes = [...tab.bmQuotes.slice(-63), { id, ...entry }];
+          const pause = result.stop ? minute : Math.max(5000, result.pause || 0);
+          await GM.setValue(rateKey, { starts: recent, next: at + pause });
+        } finally {
+          delete tab.bmLock;
+          tab.bmQuotes = tab.bmQuotes.filter(q => q.expires > Date.now());
+          planCleanup(tab);
+          await GM.saveTab(tab);
+        }
+      }
+
+      async function load(id) {
+        busy = true;
+        try {
+          if (shared) await sharedLoad(id);
+          else {
+            starts.push(performance.now());
+            const result = await requestListingPrice(id);
+            retryIn(Math.max(5000, result.pause || 0));
+            finish(id, result, Date.now());
+          }
+        } catch {
+          // A manager failure must not create an unthrottled retry loop.
+          for (const item of visible) item.checkShared = false;
+          retryIn(30000);
+        } finally {
+          busy = false;
+          schedule();
+        }
       }
 
       function isCurrent({ card, price, id }) {
@@ -952,13 +1096,14 @@
         let wakeAt = Infinity, chosen, best = -1;
         for (const item of visible) {
           if (!isCurrent(item)) continue;
-          const cached = cache.get(item.id);
+          const cached = fresh(item.id);
           if (cached) {
-            if (cached.price) render(item, cached.price);
+            if (cached.price) render(item, cached);
+            else item.label?.remove();
             continue;
           }
-          if (busy || stopped) continue;
-          const due = Math.max(item.readyAt, slot);
+          if (item.label?.isConnected || busy || stopped) continue;
+          const due = item.checkShared ? item.readyAt : Math.max(item.readyAt, slot);
           if (due > now) {
             wakeAt = Math.min(wakeAt, due);
             continue;
@@ -986,7 +1131,7 @@
             const item = prices.get(entry.target);
             if (!item) continue;
             if (entry.isIntersecting && entry.intersectionRatio >= 0.5) {
-              if (!visible.has(item)) item.readyAt = performance.now() + dwell;
+              if (!visible.has(item)) enter(item);
               visible.add(item);
             } else visible.delete(item);
           }
@@ -1052,7 +1197,7 @@
       }
       watchRoot();
       document.addEventListener("visibilitychange", () => {
-        for (const item of visible) item.readyAt = performance.now() + dwell;
+        if (!document.hidden) for (const item of visible) enter(item);
         schedule();
       });
       document.addEventListener("scrollend", schedule);
