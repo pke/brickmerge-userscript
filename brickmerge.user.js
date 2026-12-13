@@ -23,7 +23,6 @@
 // @match          https://www.bol.de/shop/home/artikeldetails/*
 // @match          https://www.buecher.de/shop/home/artikeldetails/*
 // @match          https://www.disneystore.de/lego-*
-// @match          https://www.digitalo.de/products/*/*-LEGO-*
 // @match          https://www.ebay.de/itm/*
 // @match          https://www.galeria.de/produkt/lego-*
 // @match          https://www.jb-spielwaren.de/*
@@ -122,7 +121,6 @@
       "www.amazon.fr": amazon,
       "www.bol.de": thalia,
       "www.buecher.de": thalia,
-      "www.digitalo.de": [".large_order_5"],
       "www.disneystore.de": disney,
       "www.ebay.de": [".x-bin-price", ".x-price-primary", ".x-item-condensed-card__content .x-item-condensed-card__price"],
       "www.galeria.de": ['div:has(> .pdpProductPrice[data-testid="display-price"]:not(.crossed))', 'div[data-testid="productDetails"] h1'],

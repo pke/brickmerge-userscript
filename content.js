@@ -37,10 +37,6 @@
     },
     "www.amazon.fr": "www.amazon.de",
     "www.amazon.es": "www.amazon.de",
-    "www.mytoys.de": {
-      targetSelector: ".prod-info__price-container",
-      testURL: "https://www.mytoys.de/lego-lego-disney-43230-kamera--hommage-an-walt-disney-29981540.html",
-    },
     "www.smythstoys.com": {
       targetSelector: [".productdetail-wrap div:has(> .ios-price)", "#product-info div[itemprop=price]"],
       testURL: "https://www.smythstoys.com/de/de-de/spielzeug/lego/lego-botanicals/lego-botanicals-10311-orchidee/p/204044",
@@ -114,12 +110,6 @@
       parent: true,
       prepend: true,
       targetSelector: "#viewad-title,.ad-keydetails--price-and-shipping",
-    },
-    "www.digitalo.de": {
-      parent: true,
-      prepend: true,
-      articleExtractor: /(\d{4,}) LEGO/,
-      targetSelector: ".large_order_5",
     },
     "www.galeria.de": {
       targetSelector: "div[data-testid=productDetails] h1",

@@ -30,7 +30,6 @@ const cases = [
   ["www.thalia.de/shop/home/artikeldetails/A1062255737", thalia, "Orchidee"],
   ["www.bol.de/shop/home/artikeldetails/A1062255737", thalia, "Orchidee"],
   ["www.buecher.de/shop/home/artikeldetails/A1062255737#bol", thalia, "Orchidee"],
-  ["www.digitalo.de/products/123/10311-LEGO-Orchidee.html", '<div class="large_order_5" data-anchor>49 €</div>', "10311 LEGO Orchidee"],
   ["www.ebay.de/itm/407166781743", '<div class="x-bin-price" data-anchor><div class="x-price-primary">49 €</div><div class="x-vat-info">(inkl. MwSt.)</div></div>'],
   ["www.ebay.de/itm/167931372380", '<div class="x-item-condensed-card__content"><div class="x-item-condensed-card__banner">VERKAUFT</div><div class="x-item-condensed-card__price" data-anchor>30,99 €</div></div>'],
   ["www.galeria.de/produkt/lego-lego-icons-10311-orchidee-5702017224336", '<div data-testid="productDetails"><div data-anchor><span class="productPrice pdpProductPrice" data-testid="display-price">39 €</span><span class="crossed">49 €</span></div></div>'],
