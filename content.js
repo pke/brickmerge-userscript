@@ -130,33 +130,28 @@
     },
   };
 
-  function renderError(element, error, operation = "append") {
-    if (!element) {
-      return;
+  function addLowestPrice(element, { title, price, url, iconClass }, operation) {
+    let box = element.querySelector(".brickmerge-price");
+    if (!box) {
+      box = document.createElement("div");
+      box.className = "brickmerge-price";
+      box.setAttribute("role", "status");
+      element[operation](box);
     }
-    const errorElement = document.createElement("div");
-    errorElement.innerText = error.message;
-    element[operation]?.(errorElement);
-  }
-
-  function addLowestPrice(element, title = "Bestpreis wird geladen", url, lowestPrice, operation = "append", icon, iconClass = []) {
-    if (!element) {
-      return;
+    const image = document.createElement("img");
+    image.src = "data:image/svg+xml," + encodeURIComponent(logo);
+    image.alt = "";
+    if (Array.isArray(iconClass)) image.className = iconClass.join(" ");
+    box.replaceChildren(image, title + ": ");
+    if (url) {
+      const link = document.createElement("a");
+      link.href = url;
+      link.textContent = price;
+      box.append(link);
+    } else {
+      box.append("...");
     }
-    let brickmergeBox = element.querySelector(".brickmerge-price");
-    let isNew = !brickmergeBox;
-    // console.log("addLowestPrice isNew: ", isNew);
-    if (!brickmergeBox) {
-      brickmergeBox = document.createElement("div");
-      brickmergeBox.className = "brickmerge-price";
-    }
-    const brickmergeLink = url ? `<a href="${url}">${lowestPrice}</a>` : "...";
-    const iconImage = `<img src="data:image/svg+xml,${encodeURIComponent(logo)}" class="${iconClass.join(" ")}"/>`;
-    brickmergeBox.innerHTML = `${iconImage}${title}: ${brickmergeLink}`;
-    if (isNew) {
-      element[operation]?.(brickmergeBox);
-    }
-    return brickmergeBox;
+    return box;
   }
 
   function findTargets(selector) {
@@ -174,48 +169,26 @@
     return [];
   }
 
-  function addPriceToTargets(resolver, priceOrError, url, styleClasses, title, icon, iconClass) {
-    const wait = (resolver.dynamic && priceOrError !== "...") ? new Promise(resolve => setTimeout(resolve, 1000)) : Promise.resolve()
+  function addPriceToTargets(set, offer) {
+    const wait = resolver.dynamic && offer.url ? new Promise(resolve => setTimeout(resolve, 1000)) : Promise.resolve();
     wait.then(() => {
+      if (set !== getSetNumber()) return;
       const targets = findTargets(resolver.targetSelector);
-      if (targets.length === 0) {
-        // console.log(`Target ${resolver.targetSelector} not found`);
-        return;
-      }
+      if (!targets.length) return;
       if (!document.querySelector("head style.brickmerge")) {
         const styleElement = document.createElement("style");
         styleElement.className = "brickmerge";
-        styleElement.type = 'text/css';
-        styleElement.innerHTML = style;
+        styleElement.textContent = style;
         document.head.appendChild(styleElement);
       }
-      const error = priceOrError instanceof Error && priceOrError
-      const price = error ? undefined : priceOrError
-      if (error instanceof Error) {
-        for (let element of targets) {
-          if (resolver.parent) {
-            element = element.parentElement
-          }
-          renderError(element, error, resolver.prepend ? "prepend" : "append");
-        }
-      } else if (price) {
-        for (let element of targets) {
-          if (resolver.parent) {
-            element = element.parentElement
-          }
-          //console.log("target:", element.innerHTML);
-          const box = addLowestPrice(element, title, url, price, resolver.prepend ? "prepend" : "append", icon, iconClass);
-          if (styleClasses) {
-            box.classList.add(...styleClasses.split(" "));
-          }
-          if (typeof resolver.style === "function") {
-            resolver.style(box);
-          } else if (typeof resolver.style === "string") {
-            box.style = resolver.style;
-          }
-        }
+      for (const target of targets) {
+        const element = resolver.parent ? target.parentElement : target;
+        const box = addLowestPrice(element, offer, resolver.prepend ? "prepend" : "append");
+        if (styleClasses) box.classList.add(...styleClasses.split(/\s+/).filter(Boolean));
+        if (typeof resolver.style === "function") resolver.style(box);
+        else if (typeof resolver.style === "string") box.style = resolver.style;
       }
-    })
+    });
   }
 
   let resolver = resolvers[document.location.host]
@@ -236,26 +209,25 @@
     return setNumber
   }
 
-  const manifestAPI = (typeof browser !== 'undefined') ? browser : chrome;
-  const version = manifestAPI.runtime.getManifest().version;
-
-  function fetchPrice() {
-    addPriceToTargets(resolver, "...", "", styleClasses);
-
-    fetch("https://brickmerge-userscript.hypermedia.rocks/lowest/" + getSetNumber(),
-      {
-        headers: {
-          //"Browser-Extension": `brickmerge/${version}`,
-        }
-      }).then(response => {
-        return response.json();
-      }).then(({ title, links }) => {
-        const icon = links.find(link => link.rel.includes("icon")) || { href: logo };
-        const link = links.find(link => link.rel.includes("self"));
-        addPriceToTargets(resolver, link.title, link.href, styleClasses, title, icon.href, icon.class);
-      }).catch(error => {
-        addPriceToTargets(resolver, error, "", styleClasses);
+  async function fetchPrice() {
+    const set = getSetNumber();
+    if (!set) return;
+    addPriceToTargets(set, { title: "Bestpreis wird geladen" });
+    try {
+      const response = await fetch("https://brickmerge-userscript.hypermedia.rocks/lowest/" + set);
+      if (!response.ok) throw new Error("Price unavailable");
+      const { title, links } = await response.json();
+      if (!Array.isArray(links)) throw new Error("Missing links");
+      const self = links.find(link => link.rel?.includes("self"));
+      if (!self?.title || !self.href?.startsWith("https://")) throw new Error("Missing offer");
+      const icon = links.find(link => link.rel?.includes("icon"));
+      addPriceToTargets(set, { title: title || "Bestpreis", price: self.title, url: self.href, iconClass: icon?.class });
+    } catch {
+      addPriceToTargets(set, {
+        title: "Bestpreis nicht verfügbar", price: "Set bei brickmerge öffnen",
+        url: "https://www.brickmerge.de/" + set + "-1",
       });
+    }
   }
 
   if (!getSetNumber()) {
