@@ -8,7 +8,10 @@ permissions:
   contents: read # for checkout
 
 jobs:
+  checks:
+    uses: ./.github/workflows/checks.yml
   release:
+    needs: checks
     name: Release
     runs-on: ubuntu-latest
     permissions:

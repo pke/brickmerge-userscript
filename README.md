@@ -67,29 +67,65 @@ Das Script benötigt dafür die Tampermonkey-Funktionen `GM.getTab`, `GM.saveTab
 
 ## Unterstützte Online Shops
 
-* ![alternate.de Logo](https://www.google.com/s2/favicons?sz=16&domain=alternate.de) [alternate.de](https://alternate.de)
-* ![alza.de Logo](https://www.google.com/s2/favicons?sz=16&domain=alza.de) [alza.de](https://alza.de)
-* ![alza.at Logo](https://www.google.com/s2/favicons?sz=16&domain=alza.at) [alza.at](https://alza.at)
-* ![amazon.de Logo](https://www.google.com/s2/favicons?sz=16&domain=amazon.de) [amazon.de](https://amazon.de)
-* ![amazon.es Logo](https://www.google.com/s2/favicons?sz=16&domain=amazon.es) [amazon.es](https://amazon.es)
-* ![amazon.fr Logo](https://www.google.com/s2/favicons?sz=16&domain=amazon.fr) [amazon.fr](https://amazon.fr)
-* ![bol.de Logo](https://www.google.com/s2/favicons?sz=16&domain=bol.de) [bol.de](https://bol.de) → [buecher.de](https://www.buecher.de)
-* ![ebay.de Logo](https://www.google.com/s2/favicons?sz=16&domain=ebay.de) ebay.de
-* ![galeria.de Logo](https://www.google.com/s2/favicons?sz=16&domain=galeria.de) galeria.de
-* ![jb-spielwaren.de Logo](https://www.google.com/s2/favicons?sz=16&domain=jb-spielwaren.de) jb-spielwaren.de
-* ![kleinanzeigen.de Logo](https://www.google.com/s2/favicons?sz=16&domain=kleinanzeigen.de) kleinanzeigen.de
-* ![lego.com Logo](https://www.google.com/s2/favicons?sz=16&domain=lego.com) lego.com
-* ![mediamarkt.de Logo](https://www.google.com/s2/favicons?sz=16&domain=mediamarkt.de) mediamarkt.de
-* ![mueller.de Logo](https://www.google.com/s2/favicons?sz=16&domain=mueller.de) mueller.de
-* ![otto.de Logo](https://www.google.com/s2/favicons?sz=16&domain=otto.de) otto.de
-* ![proshop.de Logo](https://www.google.com/s2/favicons?sz=16&domain=proshop.de) proshop.de
-* ![saturn.de Logo](https://www.google.com/s2/favicons?sz=16&domain=saturn.de) saturn.de
-* ![shopdisney.de Logo](https://www.google.com/s2/favicons?sz=16&domain=shopdisney.de) shopdisney.de → [disneystore.de](https://www.disneystore.de)
-* ![smythstoys.de Logo](https://www.google.com/s2/favicons?sz=16&domain=smythstoys.de) [smythstoys.com](https://www.smythstoys.com/de/de-de/)
-* ![steinehelden.de Logo](https://www.google.com/s2/favicons?sz=16&domain=steinehelden.de) steinehelden.de
-* ![thalia.de Logo](https://www.google.com/s2/favicons?sz=16&domain=thalia.de) thalia.de
-* ![www.toymi.eu](https://www.google.com/s2/favicons?sz=16&domain=www.toymi.eu) www.toymi.eu
-* ![toys-for-fun.com Logo](https://www.google.com/s2/favicons?sz=16&domain=toys-for-fun.com) toys-for-fun.com
+Die Tabelle zeigt, auf welchen Seiten das Userscript Preise ergänzt. Bei bol.de und shopDisney werden auch die Weiterleitungsziele bücher.de und Disney Store unterstützt.
+
+<!-- shops:start -->
+
+| Anbieter | Produktseiten | Suche und Listen |
+| --- | :---: | :---: |
+| [Alternate](https://www.alternate.de) | Ja | Ja |
+| [Alza.at](https://www.alza.at) | Ja | Ja |
+| [Alza.de](https://www.alza.de) | Ja | Ja |
+| [Amazon.de](https://www.amazon.de) | Ja | Ja |
+| [Amazon.es](https://www.amazon.es) | Ja | Ja |
+| [Amazon.fr](https://www.amazon.fr) | Ja | Ja |
+| [Amazon.it](https://www.amazon.it) | – | Ja |
+| [Bausteinstore](https://bausteinstore.de) | – | Ja |
+| [bol.de](https://www.bol.de) | Ja | Ja |
+| [BrickCoast](https://brickcoast.de) | – | Ja |
+| [Brickmo](https://www.brickmo.com) | – | Ja |
+| [bücher.de](https://www.buecher.de) | Ja | Ja |
+| [Collector Expert](https://collector-expert.de) | – | Ja |
+| [ComputerSalg](https://www.computersalg.de) | – | Ja |
+| [Conrad](https://www.conrad.de) | – | Ja |
+| [Coolblue](https://www.coolblue.de) | – | Ja |
+| [Coolshop](https://www.coolshop.de) | – | Ja |
+| [CS Megastore](https://www.csmegastore.de) | – | Ja |
+| [CW Mobile](https://www.cw-mobile.de) | – | Ja |
+| [Disney Store](https://www.disneystore.de) | Ja | Ja |
+| [duo-shop](https://www.duo-shop.de) | – | Ja |
+| [eBay](https://www.ebay.de) | Ja | Ja |
+| [Elbbricks](https://elbbricks.com) | – | Ja |
+| [Galeria](https://www.galeria.de) | Ja | Ja |
+| [Galaxus](https://www.galaxus.de) | – | Ja |
+| [Google.at](https://www.google.at) | – | Ja |
+| [Google.com](https://www.google.com) | – | Ja |
+| [Google.de](https://www.google.de) | – | Ja |
+| [idee+spiel](https://www.ideeundspiel.com) | – | Ja |
+| [Jacob](https://www.jacob.de) | – | Ja |
+| [JB Spielwaren](https://www.jb-spielwaren.de) | Ja | Ja |
+| [Joybuy](https://www.joybuy.de) | – | Ja |
+| [Kaufland](https://www.kaufland.de) | – | Ja |
+| [Kiseba](https://kiseba.com) | – | Ja |
+| [Kleinanzeigen](https://www.kleinanzeigen.de) | Ja | Ja |
+| [LEGO Shop](https://www.lego.com) | Ja | Ja |
+| [LToys](https://www.ltoys.lu) | – | Ja |
+| [Lucky Bricks](https://lucky-bricks.de) | – | Ja |
+| [MediaMarkt](https://www.mediamarkt.de) | Ja | Ja |
+| [Müller](https://www.mueller.de) | Ja | Ja |
+| [Office Partner](https://www.office-partner.de) | – | Ja |
+| [OTTO](https://www.otto.de) | Ja | Ja |
+| [Proshop](https://www.proshop.de) | Ja | Ja |
+| [Saturn](https://www.saturn.de) | Ja | Ja |
+| [shopDisney](https://www.shopdisney.de) | Ja | Ja |
+| [Smyths Toys](https://www.smythstoys.com) | Ja | Ja |
+| [SteineHelden](https://steinehelden.de) | Ja | Ja |
+| [Thalia.at](https://www.thalia.at) | – | Ja |
+| [Thalia.de](https://www.thalia.de) | Ja | Ja |
+| [Toymi](https://www.toymi.eu) | Ja | Ja |
+| [Toys for Fun](https://www.toys-for-fun.com) | Ja | Ja |
+
+<!-- shops:end -->
 
 Die frühere MyToys-Adresse führt zu [MyToys bei OTTO](https://www.otto.de/mytoys/). Dort unterstützt das Script auch die Produktkarussells.
 
@@ -117,52 +153,101 @@ Oder selber einen PR erstellen ;)
 
 ## Und so sieht es aus
 
-### alternate
+Die folgenden Beispiele zeigen das aktuelle Userscript auf vereinfachten, lokalen Testseiten. Alle Preise sind Beispieldaten.
 
-![alternate](https://github.com/pke/brickmerge-userscript/blob/master/images/www.alternate.de.png?raw=true)
+<!-- screenshots:start -->
 
-### alza
+### Alternate
 
-![alza](https://github.com/pke/brickmerge-userscript/blob/master/images/www.alza.de.png?raw=true)
+![Bestpreis über dem Angebotspreis der Orchidee](images/examples/www.alternate.de.png)
 
-### amazon.de
+### Google.de
 
-![amazon.de](https://github.com/pke/brickmerge-userscript/blob/master/images/www.amazon.de.png?raw=true)
+![Suchergebnisse mit Preisabstand zum Brickmerge-Bestpreis](images/examples/www.google.de.png)
 
-### disney
+### Kleinanzeigen
 
-![disney](https://github.com/pke/brickmerge-userscript/blob/master/images/disney.png?raw=true)
+![Neupreis zum Vergleich mit zwei gebrauchten Sets](images/examples/www.kleinanzeigen.de.png)
 
-### ebay
+<details>
+<summary>Ältere Aufnahmen der Shopseiten</summary>
 
-![ebay.de](https://github.com/pke/brickmerge-userscript/blob/master/images/ebay.png?raw=true)
+### Alternate
 
-### lego
+![Preisvergleich bei Alternate](images/www.alternate.de.png)
 
-![lego](https://github.com/pke/brickmerge-userscript/blob/master/images/lego.png?raw=true)
+### Alza.de
+
+![Preisvergleich bei Alza.de](images/www.alza.de.png)
+
+### Amazon.de
+
+![Preisvergleich bei Amazon.de](images/www.amazon.de.png)
+
+### eBay
+
+![Preisvergleich bei eBay](images/ebay.png)
+
+### JB Spielwaren
+
+![Preisvergleich bei JB Spielwaren](images/www.jb-spielwaren.de.png)
+
+### LEGO Shop
+
+![Preisvergleich bei LEGO Shop](images/lego.png)
 
 ### MediaMarkt
 
-![MediaMarkt](https://github.com/pke/brickmerge-userscript/blob/master/images/www.mediamarkt.de.png?raw=true)
+![Preisvergleich bei MediaMarkt](images/www.mediamarkt.de.png)
+
+### Müller
+
+![Preisvergleich bei Müller](images/www.mueller.de.png)
+
+### OTTO
+
+![Preisvergleich bei OTTO](images/www.otto.de.png)
+
+### Proshop
+
+![Preisvergleich bei Proshop](images/www.proshop.de.png)
 
 ### Saturn
 
-![saturn](https://github.com/pke/brickmerge-userscript/blob/master/images/www.saturn.de.png?raw=true)
+![Preisvergleich bei Saturn](images/www.saturn.de.png)
 
-### Smythstoys
+### shopDisney
 
-![Smythstoys](https://github.com/pke/brickmerge-userscript/blob/master/images/smythstoys.png?raw=true)
+![Preisvergleich bei shopDisney](images/disney.png)
 
-### toys-for-fun
+### Smyths Toys
 
-![toys-for-fun](https://github.com/pke/brickmerge-userscript/blob/master/images/www.toys-for-fun.de.png?raw=true)
-### Mueller
+![Preisvergleich bei Smyths Toys](images/smythstoys.png)
 
-![mueller](https://github.com/pke/brickmerge-userscript/blob/master/images/www.mueller.de.png?raw=true)
+### SteineHelden
 
-### Thalia
+![Preisvergleich bei SteineHelden](images/steinehelden.de.png)
 
-![thalia](https://github.com/pke/brickmerge-userscript/blob/master/images/www.thalia.de.png?raw=true)
+### Thalia.de
+
+![Preisvergleich bei Thalia.de](images/www.thalia.de.png)
+
+### Toys for Fun
+
+![Preisvergleich bei Toys for Fun](images/www.toys-for-fun.com.png)
+
+</details>
+
+<!-- screenshots:end -->
+
+## Shopliste und Screenshots aktualisieren
+
+In `config/shops.json` stehen die Anbieter und lokale Beispielpfade je Seitentyp. Für jedes neue `@match` muss mindestens ein passender Beispielpfad vorhanden sein. Die Tests laden diese Pfade mit lokalem HTML. Die Einträge `screenshot` verweisen auf archivierte Shop-Aufnahmen, `example` kennzeichnet aktuelle Beispiele aus `scripts/generate-screenshots.mjs`.
+
+* `npm run docs:generate` aktualisiert die beiden markierten README-Abschnitte.
+* `npm run docs:screenshots` erzeugt die aktuellen Beispiele mit Puppeteer und komprimiert sie verlustfrei. Anschließend wird die README aktualisiert.
+* `npm run docs:compress` optimiert die eingebundenen PNGs ohne Browser. Die jeweils kleinere Datei bleibt erhalten.
+* `npm run docs:check` prüft die README und die Bilddateien.
 
 <img src="./public/images/brickmerge.svg" style="background:#b00;height:32px;padding: 0.3rem"/>
 

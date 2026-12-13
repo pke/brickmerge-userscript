@@ -1,4 +1,7 @@
 export const product = "LEGO® Technic 42172 McLaren P1"
+export const googleOffer = (price, shop = "") => `<div class="sh-dgr__content">
+  <small>${shop}</small><h3>${product}</h3><span class="a8Pemb">${price}</span></div>`
+
 export const classified = (id, set, price = "65 € VB", name = "") => `<article data-adid="${id}">
   <h3><a href="/s-anzeige/lego-${set}/${id}-23-1">LEGO Technic ${set} ${name}</a></h3>
   <p class="text-secondary">${price}</p></article>`
