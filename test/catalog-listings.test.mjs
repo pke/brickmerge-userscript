@@ -2,7 +2,7 @@ import { after, before, test } from "node:test"
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import puppeteer from "puppeteer"
-import { catalogCases, googlePaths, product, jtl, offers, shopify } from "./catalog-cases.mjs"
+import { catalogCases, googlePaths, product, jtl, offers, shopify, googleOffer } from "./catalog-cases.mjs"
 import browserOptions from "./browser.cjs"
 
 const script = readFileSync(new URL("../brickmerge.user.js", import.meta.url), "utf8")
@@ -55,7 +55,7 @@ for (const [path,markup] of catalogCases) test(path+" associates the actual mode
 const google = `<div class="tF2Cxc"><a href="https://shop.example/lego-42172"><h3>${product}</h3></a></div>`
 test("Google deduplicates organic, Shopping, carousel, sponsored and image cards, and ignores accessories",async t=>{
   const page=await open(t,googlePaths[0],`<div id="search">${google}
-    <div class="sh-dgr__content"><h3>${product}</h3><span class="a8Pemb">299,99 €</span></div>
+    ${googleOffer("299,99 €")}
     <div class="UC8ZCe"><div class="gkQHve">${product}</div><span>€295.00</span></div>
     <div data-offer-id="12345"><div role="heading">${product}</div><span class="VbBaOe">€309.99</span><span>+€4.95 shipping</span></div>
     <div class="ivg-i" data-docid="test"><img alt="McLaren P1 42172 | LEGO® DE"></div>
