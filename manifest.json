@@ -1,15 +1,52 @@
 {
   "manifest_version": 3,
-  "version": "1.0",
-  "name": "brickmerge® extension",
-  "description": "Displays lowest brickmerge® price next to offer price",
+  "version": "2.27.3",
+  "name": "brickmerge® Prices",
+  "description": "Displays lowest brickmerge® price next to offer price on supported LEGO® shop pages.",
+  "host_permissions": [
+    "https://brickmerge-userscript.hypermedia.rocks/lowest"
+  ],
   "content_scripts": [
     {
-      "js": ["./brickmerge.user.js"],
+      "js": ["./content.js"],
       "all_frames": true,
       "run_at": "document_end",
       "matches": [
-        "https://*/*"
+        "https://www.alternate.de/LEGO/*",
+        "https://www.alternate.de/html/product/*",
+        "https://www.alza.de/spielzeug/lego-*",
+        "https://www.alza.at/spielzeug/lego-*",
+        "https://www.amazon.de/LEGO-*",
+        "https://www.amazon.de/*LEGO*",
+        "https://www.amazon.de/*/p/*",
+        "https://www.amazon.de/*/*/p/*",
+        "https://www.amazon.fr/LEGO-*",
+        "https://www.amazon.fr/*LEGO*",
+        "https://www.amazon.fr/*/p/*",
+        "https://www.amazon.fr/*/*/p/*",
+        "https://www.amazon.es/LEGO-*",
+        "https://www.amazon.es/*LEGO*",
+        "https://www.amazon.es/*/p/*",
+        "https://www.amazon.es/*/*/p/*",
+        "https://www.bol.de/shop/home/artikeldetails/*",
+        "https://www.digitalo.de/products/*/*-LEGO-*",
+        "https://www.ebay.de/itm/*",
+        "https://www.galeria.de/produkt/lego-*",
+        "https://www.jb-spielwaren.de/*",
+        "https://www.kleinanzeigen.de/s-anzeige/lego-*",
+        "https://www.lego.com/de-de/product/*",
+        "https://www.mediamarkt.de/de/product/_lego-*",
+        "https://www.mueller.de/p/lego-*",
+        "https://www.mytoys.de/lego-*",
+        "https://www.otto.de/p/lego-*",
+        "https://www.proshop.de/LEGO/*",
+        "https://www.shopdisney.de/lego-*",
+        "https://www.saturn.de/de/product/_lego-*",
+        "https://www.smythstoys.com/de/de-de/spielzeug/lego/*",
+        "https://steinehelden.de/*",
+        "https://www.thalia.de/shop/home/artikeldetails/*",
+        "https://www.toys-for-fun.com/de/lego*",
+        "https://www.toymi.eu/LEGO-*"
       ]
     }
   ]
