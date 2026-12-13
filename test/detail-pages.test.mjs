@@ -9,7 +9,7 @@ const patterns = [...script.matchAll(/^\/\/ @match\s+(\S+)/gm)].map(match => mat
 const matches = url => patterns.some(pattern =>
   new RegExp("^" + pattern.replaceAll(".", "\\.").replaceAll("*", ".*") + "$").test(url))
 
-// Reduced product markup. data-anchor identifies the intended sibling of the comparison.
+// Reduced product markup. data-anchor marks the main shop price below the comparison.
 const amazon = '<div id="rightCol"><div id="corePrice_feature_div">49 €</div></div><div id="centerCol"><div hidden id="corePriceDisplay_desktop_feature_div">45 €</div><div data-anchor id="corePriceDisplay_desktop_feature_div">49 €</div></div>'
 const alza = '<div class="price-detail"><div data-anchor class="price-detail__row"><div data-testid="price-primary">39 €</div></div><div class="price-detail__row">ohne MwSt.</div></div>'
 const mms = '<div data-test="mms-pdp-offer-selection"><div data-anchor data-test="mms-product-price">49 €</div><button>Kaufen</button></div>'
@@ -79,16 +79,26 @@ async function open(t, path, markup, title, auto = true) {
 }
 
 async function check(page, id = "10311", count = 1) {
-  await page.waitForFunction(id => document.querySelector("[data-anchor] + .brickmerge-price a")?.href.endsWith("/" + id + "-1_lego"), {timeout: 1600}, id)
+  await page.waitForFunction(id => document.querySelector(".brickmerge-price a")?.href.endsWith("/" + id + "-1_lego"), {timeout: 1600}, id)
   const state = await page.evaluate(() => {
     const boxes = document.querySelectorAll(".brickmerge-price")
-    return [boxes.length, boxes[0].getBoundingClientRect().width > 0, boxes[0].innerText, window.requests.length]
+    const price = document.querySelector("[data-anchor]")
+    const rect = boxes[0].getBoundingClientRect()
+    return {
+      banners: boxes.length, text: boxes[0].innerText, requests: window.requests.length,
+      visible: rect.width > 0 && rect.height > 0,
+      immediatelyBefore: boxes[0].nextElementSibling === price,
+      above: rect.bottom <= price.getBoundingClientRect().top + 1,
+    }
   })
-  assert.deepEqual(state, [1, true, "Bestpreis: 33,33 €", count])
+  assert.deepEqual(state, {
+    banners: 1, text: "Bestpreis: 33,33 €", requests: count,
+    visible: true, immediatelyBefore: true, above: true,
+  })
 }
 
 for (const [path, markup, title = "LEGO 10311 Orchidee"] of cases) {
-  test("places one comparison next to the main offer at " + path, async t => {
+  test("places one comparison above the main offer at " + path, async t => {
     const heading = markup.includes("<h1") ? "" : "<h1>LEGO 10311 Orchidee</h1>"
     await check(await open(t, path, heading + markup, title))
   })

@@ -37,6 +37,26 @@ async function expectOffer(page: Page) {
   await expect(box.getByRole("link")).toHaveAttribute("href", productUrl)
 }
 
+test("Alternate keeps the banner above the price when the buy box is rebuilt", async ({ page }) => {
+  const offer = '<div id="tle-details-price-section"><span class="price">49,99 €</span></div>'
+  const requests = await openProduct(page,
+    "https://www.alternate.de/LEGO/10311-Orchidee/html/product/1818749",
+    `<h1>LEGO 10311 Orchidee</h1><div id="product-top-right">${offer}</div>`)
+  const buyBox = page.locator("#product-top-right")
+  const checkPosition = async () => {
+    await expectOffer(page)
+    const price = buyBox.locator(".brickmerge-price + #tle-details-price-section .price")
+    await expect(price).toBeVisible()
+    const bannerRect = await buyBox.locator(".brickmerge-price").boundingBox()
+    const priceRect = await price.boundingBox()
+    expect(bannerRect!.y + bannerRect!.height).toBeLessThanOrEqual(priceRect!.y + 1)
+  }
+  await checkPosition()
+  await buyBox.evaluate((node, html) => { node.innerHTML = html }, offer)
+  await checkPosition()
+  expect(requests).toEqual([offerUrl])
+})
+
 test("OTTO shows one linked price for the set in the main heading", async ({ page }) => {
   const requests = await openProduct(page,
     "https://www.otto.de/p/orchidee-10311-lego-botanicals-C1512264359/",

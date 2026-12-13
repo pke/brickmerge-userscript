@@ -4,8 +4,8 @@
 // @namespace      https://brickmerge.de/
 // @version        1.27.7
 // @license        MIT
-// @description    Displays lowest brickmerge® price next to offer price
-// @description:de Zeigt den bisherigen Bestpreis von brickmerge® parallel zum aktuellen Preis an
+// @description    Shows the lowest brickmerge® price above the shop price
+// @description:de Zeigt den brickmerge®-Bestpreis über dem Shoppreis an
 // @author         Philipp Kursawe <pke@pke.fyi>
 // @match          https://www.alternate.de/LEGO/*
 // @match          https://www.alternate.de/html/product/*
@@ -99,13 +99,13 @@
      .brickmerge-price img.small {
        width: 16px;
      }
-     [data-test="mms-product-price"] + .brickmerge-price {
+     .brickmerge-price:has(+ [data-test="mms-product-price"]) {
        margin-inline-start: auto !important;
      }`;
 
     const logo = `https://raw.githubusercontent.com/pke/brickmerge-userscript/master/public/images/brickmerge.svg`;
 
-    // Each selector identifies the block immediately above the comparison.
+    // Place the comparison immediately before the first visible price block.
     // Prefer the main offer over sticky copies and recommendation cards.
     const amazon = [
       "#corePriceDisplay_desktop_feature_div", "#corePrice_feature_div",
@@ -314,7 +314,7 @@
       const firstLookup = !active;
       if (firstLookup) active = { id, box: makeBox({ title: "Bestpreis wird geladen" }) };
       active.anchor = anchor;
-      if (anchor.nextElementSibling !== active.box) anchor.after(active.box);
+      if (anchor.previousElementSibling !== active.box) anchor.before(active.box);
       if (firstLookup) fetchPrice(active);
     }
 
