@@ -4,7 +4,7 @@
 ![GitHub tag checks state](https://img.shields.io/github/checks-status/pke/brickmerge-userscript/master)
 ![GitHub issues](https://img.shields.io/github/issues/pke/brickmerge-userscript)
 
-GreaseMonkey UserScript welches den Bestpreis von brickmerge® zu Online Shop LEGO® Produktseiten hinzufügt.
+Das Userscript ergänzt LEGO®-Produktseiten, Suchergebnisse und Produktlisten um den Bestpreis von brickmerge®.
 
 <a href="https://greasyfork.org/de/scripts/477807-brickmerge-prices" style="padding: 1em; background: #005200;color: white">Jetzt installieren</a>
 
@@ -15,6 +15,28 @@ oder von https://openuserjs.org/scripts/pke/brickmerge%C2%AE_Prices
 Auf Produktdetailseiten fragt das Userscript den aktuellen Bestpreis über den Server `brickmerge-userscript.hypermedia.rocks` ab. Der Server ruft die Brickmerge-API mit der Kennung `BrickMergeUserScript/<Version>` auf. Der API-Schlüssel bleibt auf dem Server. Schlägt die Abfrage fehl, führt der Link direkt zum Set, etwa [10358-1](https://www.brickmerge.de/10358-1). Smyths-Angebote sind bereits im Preisvergleich enthalten.
 
 In `brickmerge.user.js` ist `const detailPriceSource = "api"` voreingestellt. Mit `"website"` liest das Script den Preis direkt aus der Produktseite auf `www.brickmerge.de`. Bei einem Script-Blocker muss die Domain der gewählten Preisquelle für XHR freigegeben sein.
+
+## Suchergebnisse und Produktlisten
+
+Bei Alternate ergänzt das Script die Liste und das Mosaik in der [Suche](https://www.alternate.de/listing.xhtml?q=lego+auto) und in den [LEGO-Kategorien](https://www.alternate.de/Spielzeug/LEGO) um den aktuellen Brickmerge-Preis. Die Produktkarte führt weiterhin zu Alternate. Das Script gleicht die Setnummer im Namen mit der im Produktlink ab und überspringt Bundles und uneindeutige Treffer.
+
+Auf [Amazon.de](https://www.amazon.de/s?k=lego+technic), [Amazon.fr](https://www.amazon.fr/s?k=lego+technic) und [Amazon.es](https://www.amazon.es/s?k=lego+technic) erscheint der Vergleich in Suchergebnissen und gefilterten Listen direkt unter dem Angebotspreis. In Frankreich und Spanien kennzeichnet `brickmerge DE` den deutschen Vergleichspreis. Versandkosten ins Ausland werden nicht neu berechnet. Auch bei englischer Anzeige erkennt das Script getrennte Überschriften für Marke und Produkt. Es sucht eine eindeutige Setnummer im LEGO-Produkttitel und gleicht die ASIN mit den verfügbaren Produktlinks ab. Es ignoriert unter anderem Modelljahre, Teilezahlen, erkennbare Beleuchtungssets und Angebote mit mehreren Setnummern. Es ruft keine zusätzlichen Amazon-Produktseiten ab.
+
+Bei [MediaMarkt](https://www.mediamarkt.de/de/search.html?query=lego+auto) und [Saturn](https://www.saturn.de/de/search.html?query=lego+auto) erscheint der Vergleich über dem Preis in der Suche und in Kategorien. Die LEGO-Setnummer muss im Titel und im Produktlink übereinstimmen. Das gilt auch für Marktplatzangebote und nachgeladene Karten.
+
+Bei [SteineHelden](https://steinehelden.de/search?search=lego+technic), [JB Spielwaren](https://www.jb-spielwaren.de/lego-technic/), [Toymi](https://www.toymi.eu/?qs=lego+technic) und [OTTO](https://www.otto.de/spielzeug/bausaetze/bausteine/?marke=lego&s=sets) prüft das Script die Setnummer im Titel und im Produktlink. Bei SteineHelden muss zusätzlich die Artikelnummer übereinstimmen. Bei JB funktioniert der Vergleich auch im Suchfenster der Kopfzeile. Erkennbare Artikelpakete und ganze Boxen werden übersprungen. Auf OTTO wartet das Script, bis die Karte einen Angebotspreis enthält.
+
+Bei [Kleinanzeigen](https://www.kleinanzeigen.de/s-lego-technic/k0) bezeichnet `brickmerge neu` den Neupreis zum Vergleich mit dem Angebot. Zustand und Vollständigkeit des angebotenen Sets werden nicht bewertet. Der Titel muss LEGO und eine eindeutige fünfstellige Setnummer enthalten, die auch im Anzeigenlink steht. Anzeigen ohne Eurobetrag, erkennbare Gesuche, Konvolute und reine Verpackungsangebote werden übersprungen. Für den Preisabruf verwendet das Script nur die Setnummer.
+
+Auch [Alza.de](https://www.alza.de/search.htm?exps=lego%20422), [Alza.at](https://www.alza.at/search.htm?exps=lego%20422), [Proshop](https://www.proshop.de/LEGO-Technic), [Smyths Toys](https://www.smythstoys.com/de/de-de/search?text=lego+technic), [Toys for Fun](https://www.toys-for-fun.com/de/lego/technic.html), [Disney Store](https://www.disneystore.de/marken/lego), [Müller](https://www.mueller.de/search/?q=lego+technic) und [Galeria](https://www.galeria.de/marken/lego-r/technic) unterstützen die Suche und die LEGO-Kategorien. Die Setnummer wird mit dem Produktlink abgeglichen. Auf Alza.at kennzeichnet `brickmerge DE` den deutschen Vergleichspreis. Im [LEGO Shop](https://www.lego.com/de-de/themes/technic) steht die Setnummer am Ende des Produktlinks.
+
+Bei [Thalia](https://www.thalia.de/suche?sq=lego%20technic) und [bücher.de](https://www.buecher.de/kategorie/lego-technic-10213/) prüft das Script den Artikeltitel und die angezeigte Setnummer, sofern vorhanden. Wenn die Weiterleitung von bol.de den LEGO-Suchbegriff hinter dem Fragment #bol ablegt, stellt das Script die Suche auf bücher.de wieder her.
+
+Bei [eBay](https://www.ebay.de/sch/i.html?_nkw=lego+technic) zeigt `brickmerge neu` den Vergleich für eindeutig bezeichnete LEGO-Sets mit fünfstelliger Setnummer. Erkennbare Auktionen, Preisbereiche und Zubehörangebote werden übersprungen.
+
+Der Vergleich startet, sobald mindestens die Hälfte des Shoppreises für 300 ms sichtbar ist. Pro Seite läuft nur eine Abfrage gleichzeitig, mit mindestens fünf Sekunden Pause und höchstens sechs Starts pro Minute. Daher erscheinen die Preise nach und nach. Karten mit Tastaturfokus oder unter dem Mauszeiger haben Vorrang. Beim schnellen Scrollen fallen noch ausstehende Vergleiche für ausgeblendete Karten weg.
+
+Doppelte und nachgeladene Karten teilen sich den Preis bis zu fünf Minuten lang innerhalb derselben Seite. Das Script speichert keine Produktseiten. Die Listenansicht verwendet ausschließlich die Preisquelle `website`.
 
 ## Unterstützte Online Shops
 
@@ -42,7 +64,7 @@ In `brickmerge.user.js` ist `const detailPriceSource = "api"` voreingestellt. Mi
 * ![www.toymi.eu](https://www.google.com/s2/favicons?sz=16&domain=www.toymi.eu) www.toymi.eu
 * ![toys-for-fun.com Logo](https://www.google.com/s2/favicons?sz=16&domain=toys-for-fun.com) toys-for-fun.com
 
-MyToys verweist auf OTTO und Digitalo auf die [FAQ von Voelkner](https://www.voelkner.de/digitalo-FAQ.html). Die früheren Detailseiten dieser beiden Shops sind nicht mehr verfügbar.
+Die frühere MyToys-Adresse führt zu [MyToys bei OTTO](https://www.otto.de/mytoys/). Dort unterstützt das Script auch die Produktkarussells.
 
 ## Tests
 
@@ -56,7 +78,7 @@ npm run test:all
 ```
 
 * `npm test` startet Jest für die API und die Browseranbindung.
-* `npm run test:node` prüft die Adapter, Setnummern, Preispositionen und den dynamischen Neuaufbau in Chrome.
+* `npm run test:node` prüft die Adapter, Setnummern, Preispositionen, Suchergebnisse, Produktlisten, das JB-Suchfenster sowie den dynamischen Neuaufbau in Chrome.
 * `npm run test:e2e` lädt die Erweiterung über die lokale `manifest.json` in Cypress mit Electron und prüft das Userscript mit Playwright in Chromium, Firefox und WebKit. Die beiden Läufe lassen sich über `npm --prefix tests run test:cypress` und `npm --prefix tests run test:playwright` einzeln starten.
 
 Die nachgebildeten Shopseiten verhindern Ausfälle durch gelöschte Artikel oder Weiterleitungen. Bei Layoutänderungen müssen die Selektoren zusätzlich an aktuellen Produktseiten geprüft werden.
