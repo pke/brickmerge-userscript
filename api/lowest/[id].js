@@ -1,4 +1,12 @@
+import { readFileSync } from "node:fs"
+import { join } from "node:path"
 import semverGt from "semver/functions/gt.js"
+import valid from "semver/functions/valid.js"
+
+// Some clients omit the userscript version. Use the deployed release for Brickmerge
+// while keeping the legacy response format for those clients.
+const releaseVersion = readFileSync(join(process.cwd(), "brickmerge.user.js"), "utf8")
+  .match(/^\/\/ @version\s+(\S+)/m)[1]
 
 function getBrickmergeTitle(additionalProperty = []) {
   const properties = Array.isArray(additionalProperty) ? additionalProperty : [additionalProperty]
@@ -50,10 +58,13 @@ export default async function lowestPrice(req, res) {
   const url = new URL("https://www.brickmerge.de/_app.php")
   url.searchParams.set("find", id.includes("-") ? id : `${id}-1`)
   url.searchParams.set("json_token", process.env.API_KEY)
-  const [, version = "1.26.0"] = /brickmerge\/(\d+\.\d+\.\d+)/i.exec(req.headers["user-agent"]) || []
+  const clientVersion = valid(/(?:^|\s)brickmerge(?:userscript)?\/(\d+\.\d+\.\d+)(?=\s|$)/i
+    .exec(req.headers["user-agent"])?.[1])
 
   try {
-    const response = await fetch(url)
+    const response = await fetch(url, {
+      headers: { "User-Agent": `BrickMergeUserScript/${clientVersion || releaseVersion}` },
+    })
     if (response.status === 404) {
       return errorResponse(res, 404, `LEGO ${id} not found`)
     }
@@ -64,7 +75,7 @@ export default async function lowestPrice(req, res) {
     if (!product?.url) {
       return errorResponse(res, 502, "Invalid brickmerge response")
     }
-    const data = createResponse(product, version)
+    const data = createResponse(product, clientVersion || "1.26.0")
     res.status(200)
     res.setHeader("Content-Type", "application/siren+json")
     res.json(data)

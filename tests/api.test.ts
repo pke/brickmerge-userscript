@@ -1,4 +1,5 @@
 import { createServer } from "vercel-node-server"
+import { readFileSync } from "node:fs"
 import lowest from "../api/lowest/[id]"
 import request from "supertest"
 
@@ -24,6 +25,19 @@ beforeEach(() => {
 })
 
 afterEach(() => { jest.restoreAllMocks() })
+
+const releaseVersion = readFileSync("brickmerge.user.js", "utf8").match(/^\/\/ @version\s+(\S+)/m)![1]
+
+test.each([
+  ["Mozilla/5.0 brickmerge/1.26.2 Tampermonkey/5.3", "1.26.2"],
+  ["BrickMergeUserScript/1.28.0", "1.28.0"],
+  ["Mozilla/5.0", releaseVersion],
+  ["brickmerge/1.2.3invalid", releaseVersion],
+])("sends only the product and version to Brickmerge for %s", async (agent, version) => {
+  await request(server).get("/?id=31132-1").set("User-Agent", agent).expect(200)
+  const [, options] = jest.mocked(fetch).mock.calls[0]
+  expect(new Headers(options?.headers).get("User-Agent")).toBe(`BrickMergeUserScript/${version}`)
+})
 
 test("should fail with 404 if id is missing", async () => {
   return request(server)
