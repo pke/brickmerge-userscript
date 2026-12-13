@@ -20,7 +20,7 @@ In `brickmerge.user.js` ist `const detailPriceSource = "api"` voreingestellt. Mi
 
 Bei Alternate ergänzt das Script die Liste und das Mosaik in der [Suche](https://www.alternate.de/listing.xhtml?q=lego+auto) und in den [LEGO-Kategorien](https://www.alternate.de/Spielzeug/LEGO) um den aktuellen Brickmerge-Preis. Die Produktkarte führt weiterhin zu Alternate. Das Script gleicht die Setnummer im Namen mit der im Produktlink ab und überspringt Bundles und uneindeutige Treffer.
 
-Auf [Amazon.de](https://www.amazon.de/s?k=lego+technic), [Amazon.fr](https://www.amazon.fr/s?k=lego+technic) und [Amazon.es](https://www.amazon.es/s?k=lego+technic) erscheint der Vergleich in Suchergebnissen und gefilterten Listen direkt unter dem Angebotspreis. In Frankreich und Spanien kennzeichnet `brickmerge DE` den deutschen Vergleichspreis. Versandkosten ins Ausland werden nicht neu berechnet. Auch bei englischer Anzeige erkennt das Script getrennte Überschriften für Marke und Produkt. Es sucht eine eindeutige Setnummer im LEGO-Produkttitel und gleicht die ASIN mit den verfügbaren Produktlinks ab. Es ignoriert unter anderem Modelljahre, Teilezahlen, erkennbare Beleuchtungssets und Angebote mit mehreren Setnummern. Es ruft keine zusätzlichen Amazon-Produktseiten ab.
+Auf [Amazon.de](https://www.amazon.de/s?k=lego+technic), [Amazon.fr](https://www.amazon.fr/s?k=lego+technic), [Amazon.es](https://www.amazon.es/s?k=lego+technic) und [Amazon.it](https://www.amazon.it/s?k=lego+technic) erscheint der Vergleich in Suchergebnissen und gefilterten Listen direkt unter dem Angebotspreis. In Frankreich, Spanien und Italien kennzeichnet `brickmerge DE` den deutschen Vergleichspreis. Versandkosten ins Ausland werden nicht neu berechnet. Auch bei englischer Anzeige erkennt das Script getrennte Überschriften für Marke und Produkt. Es sucht eine eindeutige Setnummer im LEGO-Produkttitel und gleicht die ASIN mit den verfügbaren Produktlinks ab. Es ignoriert unter anderem Modelljahre, Teilezahlen, erkennbare Beleuchtungssets und Angebote mit mehreren Setnummern. Es ruft keine zusätzlichen Amazon-Produktseiten ab.
 
 Bei [MediaMarkt](https://www.mediamarkt.de/de/search.html?query=lego+auto) und [Saturn](https://www.saturn.de/de/search.html?query=lego+auto) erscheint der Vergleich über dem Preis in der Suche und in Kategorien. Die LEGO-Setnummer muss im Titel und im Produktlink übereinstimmen. Das gilt auch für Marktplatzangebote und nachgeladene Karten.
 
@@ -30,9 +30,25 @@ Bei [Kleinanzeigen](https://www.kleinanzeigen.de/s-lego-technic/k0) bezeichnet `
 
 Auch [Alza.de](https://www.alza.de/search.htm?exps=lego%20422), [Alza.at](https://www.alza.at/search.htm?exps=lego%20422), [Proshop](https://www.proshop.de/LEGO-Technic), [Smyths Toys](https://www.smythstoys.com/de/de-de/search?text=lego+technic), [Toys for Fun](https://www.toys-for-fun.com/de/lego/technic.html), [Disney Store](https://www.disneystore.de/marken/lego), [Müller](https://www.mueller.de/search/?q=lego+technic) und [Galeria](https://www.galeria.de/marken/lego-r/technic) unterstützen die Suche und die LEGO-Kategorien. Die Setnummer wird mit dem Produktlink abgeglichen. Auf Alza.at kennzeichnet `brickmerge DE` den deutschen Vergleichspreis. Im [LEGO Shop](https://www.lego.com/de-de/themes/technic) steht die Setnummer am Ende des Produktlinks.
 
-Bei [Thalia](https://www.thalia.de/suche?sq=lego%20technic) und [bücher.de](https://www.buecher.de/kategorie/lego-technic-10213/) prüft das Script den Artikeltitel und die angezeigte Setnummer, sofern vorhanden. Wenn die Weiterleitung von bol.de den LEGO-Suchbegriff hinter dem Fragment #bol ablegt, stellt das Script die Suche auf bücher.de wieder her.
+Bei [Thalia.de](https://www.thalia.de/suche?sq=lego%20technic), [Thalia.at](https://www.thalia.at/kategorie/lego-technic-10213/) und [bücher.de](https://www.buecher.de/kategorie/lego-technic-10213/) prüft das Script den Artikeltitel und die angezeigte Setnummer, sofern vorhanden. Wenn die Weiterleitung von bol.de den LEGO-Suchbegriff hinter dem Fragment #bol ablegt, stellt das Script die Suche auf bücher.de wieder her.
 
 Bei [eBay](https://www.ebay.de/sch/i.html?_nkw=lego+technic) zeigt `brickmerge neu` den Vergleich für eindeutig bezeichnete LEGO-Sets mit fünfstelliger Setnummer. Erkennbare Auktionen, Preisbereiche und Zubehörangebote werden übersprungen.
+
+### Weitere Händler und Google
+
+Die Suche und ausgewählte Kategorien sind auch für diese Händler eingerichtet.
+
+| Händlergruppe | Weitere Anbieter |
+| --- | --- |
+| Spielwaren und Klemmbausteine | idee+spiel, duo-shop, Brickmo, Lucky Bricks, Kiseba, Elbbricks, Collector Expert, LToys, Bausteinstore und BrickCoast |
+| Technik und Versand | CW Mobile, Office Partner, Jacob, CS Megastore (auch ComputerSalg), Coolshop, Coolblue, Conrad und Galaxus |
+| Marktplätze | Kaufland.de und Joybuy.de |
+
+Bei eindeutigen Eurobeträgen erscheint neben dem deutschen Vergleichspreis der Abstand zum Angebot. `Bestpreis` bedeutet hier, dass der angezeigte Artikelpreis exakt dem aktuellen Brickmerge-Preis entspricht. `5,00 € unter bm` bedeutet, dass der Händler das Set fünf Euro günstiger anbietet. Versand, Gutscheine und die Vertrauenswürdigkeit des Angebots sind nicht eingerechnet. Bei uneindeutigen Beträgen entfällt der Abstand.
+
+Auf Elbbricks und Galaxus kann die Setnummer auf der Karte fehlen. Für sichtbare LEGO-Artikel prüft das Script dann höchstens eine öffentliche Produktseite alle zehn Sekunden pro Tab. Es verwendet dazu ausschließlich Produktpfade desselben Händlers ohne Parameter, Cookies, Weiterleitungen oder Referrer. Es prüft die Herstellernummer, bei Galaxus auch die ausdrücklich genannte LEGO-Produktnummer oder eine eindeutige Modellangabe am Anfang der Beschreibung. Jeder Produktpfad wird pro Seite höchstens einmal abgefragt.
+
+Auf [Google.de](https://www.google.de/search?q=LEGO+42172), Google.at und Google.com berücksichtigt das Script bei Suchen mit dem Wort LEGO normale Treffer, Shopping, Produktkarussells, gesponserte Produkte und Bilder. Jeder Treffer muss selbst ein Set erkennen lassen. Bei einer eindeutigen Setnummer in der Suche erscheint nach dem ersten passenden Preisabruf zusätzlich ein Link zum Set. Das Script gleicht die Suchanfrage lokal ab. Für die Preisabfrage geht nur die Setnummer an Brickmerge. Das Script öffnet keine Händlerlinks aus Google.
 
 ### Wie aktuell ist der Preis?
 

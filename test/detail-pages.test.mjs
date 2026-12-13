@@ -2,6 +2,7 @@ import { after, before, test } from "node:test"
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import puppeteer from "puppeteer"
+import { catalogCases, googlePaths } from "./catalog-cases.mjs"
 import browserOptions from "./browser.cjs"
 
 const script = readFileSync(new URL("../brickmerge.user.js", import.meta.url), "utf8")
@@ -109,9 +110,10 @@ for (const [path, markup, title = "LEGO 10311 Orchidee"] of cases) {
   })
 }
 
-test("every declared shop has a placement case", () => {
+test("every declared domain has a detail or listing placement case", () => {
   const hosts = list => [...new Set(list)].sort()
-  assert.deepEqual(hosts(patterns.map(p => p.split("/")[2])), hosts(cases.map(([path]) => path.split("/")[0])))
+  const paths = [...cases, ...catalogCases].map(([path]) => path).concat(googlePaths)
+  assert.deepEqual(hosts(patterns.map(p => p.split("/")[2])), hosts(paths.map(path => path.split("/")[0])))
 })
 
 test("LEGO restores one offer after late hydration and repeated replacement, without refetching", async t => {

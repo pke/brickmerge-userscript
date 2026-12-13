@@ -95,6 +95,84 @@
 // @match          https://www.toymi.eu/?*qs=*
 // @match          https://www.toymi.eu/search*
 // @match          https://www.toymi.eu/navi.php?*qs=*
+// @match          https://www.amazon.it/s
+// @match          https://www.amazon.it/s?*
+// @match          https://www.amazon.it/s/*
+// @match          https://www.thalia.at/suche
+// @match          https://www.thalia.at/suche?*
+// @match          https://www.thalia.at/kategorie/lego*
+// @match          https://www.ideeundspiel.com/produkte/*
+// @match          https://www.ideeundspiel.com/suche*
+// @match          https://www.ideeundspiel.com/search*
+// @match          https://www.ideeundspiel.com/angebote*
+// @match          https://www.ideeundspiel.com/offers?*
+// @match          https://www.duo-shop.de/produkte/*
+// @match          https://www.duo-shop.de/suche*
+// @match          https://www.duo-shop.de/search*
+// @match          https://www.duo-shop.de/angebote*
+// @match          https://www.duo-shop.de/offers?*
+// @match          https://www.cw-mobile.de/catalogsearch/*
+// @match          https://www.cw-mobile.de/home/spielwaren/*
+// @match          https://www.brickmo.com/lego*
+// @match          https://www.brickmo.com/neu-bei-brickmo/*
+// @match          https://www.brickmo.com/search*
+// @match          https://www.brickmo.com/neuheiten/*
+// @match          https://lucky-bricks.de/*
+// @match          https://kiseba.com/*
+// @match          https://elbbricks.com/*
+// @match          https://brickcoast.de/*
+// @match          https://www.office-partner.de/search*
+// @match          https://www.office-partner.de/freizeit-hobby/*
+// @match          https://www.jacob.de/markenwelt/lego*
+// @match          https://www.jacob.de/suche*
+// @match          https://www.jacob.de/search*
+// @match          https://www.jacob.de/produkte/*lego*
+// @match          https://www.csmegastore.de/l/*
+// @match          https://www.csmegastore.de/s/*
+// @match          https://www.csmegastore.de/search*
+// @match          https://www.csmegastore.de/suche*
+// @match          https://www.csmegastore.de/q/*
+// @match          https://www.computersalg.de/l/*
+// @match          https://www.computersalg.de/s/*
+// @match          https://www.computersalg.de/search*
+// @match          https://www.computersalg.de/suche*
+// @match          https://www.computersalg.de/q/*
+// @match          https://www.coolshop.de/spielzeug/*
+// @match          https://www.coolshop.de/suche*
+// @match          https://www.coolshop.de/search*
+// @match          https://collector-expert.de/collections/*
+// @match          https://collector-expert.de/search*
+// @match          https://www.kaufland.de/s/*
+// @match          https://www.kaufland.de/c/*lego*
+// @match          https://www.ltoys.lu/page/*
+// @match          https://www.ltoys.lu/search*
+// @match          https://www.ltoys.lu/suche*
+// @match          https://www.ltoys.lu/category/*
+// @match          https://bausteinstore.de/*
+// @match          https://www.coolblue.de/lego*
+// @match          https://www.coolblue.de/suche*
+// @match          https://www.coolblue.de/search*
+// @match          https://www.conrad.de/de/o/*
+// @match          https://www.conrad.de/de/search*
+// @match          https://www.conrad.de/de/marken/*
+// @match          https://www.conrad.de/de/brands/*
+// @match          https://www.galaxus.de/de/search*
+// @match          https://www.galaxus.de/de/s*/producttype/*
+// @match          https://www.galaxus.de/de/brand/*
+// @match          https://www.galaxus.de/de/s*/brand/*
+// @match          https://www.joybuy.de/cms/*
+// @match          https://www.joybuy.de/search*
+// @match          https://www.joybuy.de/s/*
+// @match          https://www.joybuy.de/category/*
+// @match          https://www.google.de/search?*
+// @match          https://www.google.de/shopping*
+// @match          https://www.google.de/images?*
+// @match          https://www.google.com/search?*
+// @match          https://www.google.com/shopping*
+// @match          https://www.google.com/images?*
+// @match          https://www.google.at/search?*
+// @match          https://www.google.at/shopping*
+// @match          https://www.google.at/images?*
 // @icon           https://www.google.com/s2/favicons?sz=64&domain=brickmerge.de
 // @homepageURL	   https://github.com/pke/brickmerge-userscript
 // @supportURL     https://github.com/pke/brickmerge-userscript/discussions
@@ -184,6 +262,7 @@
       "www.amazon.de": amazon,
       "www.amazon.es": amazon,
       "www.amazon.fr": amazon,
+      "www.amazon.it": amazon,
       "www.bol.de": thalia,
       "www.buecher.de": thalia,
       "www.disneystore.de": disney,
@@ -205,6 +284,7 @@
       "www.smythstoys.com": ['.productdetail-wrap div:has(> .ios-price)', '#product-info div[itemprop="price"]'],
       "steinehelden.de": [".product-detail-price-container", "div[itemprop=offers] .product--tax"],
       "www.thalia.de": thalia,
+      "www.thalia.at": thalia,
       "www.toymi.eu": ["#buy_form .price_wrapper:has(.price.h1)", "#buy_form .delivery-status", ".price.h1"],
       "www.toys-for-fun.com": [".product-info-price"],
     };
@@ -283,8 +363,15 @@
       });
       return;
     }
+    if (!targets[hostname]) {
+      if (window.self !== window.top || priceSource !== "website") return;
+      const google = /^www\.google\.(?:de|at|com)$/.test(hostname);
+      if (google && !/\bLEGO\b/i.test(new URLSearchParams(location.search).get("q") || "")) return;
+      const catalog = google ? googleListing() : catalogListing(hostname);
+      if (catalog) startListing(catalog);
+      return;
+    }
     const selectors = targets[hostname];
-    if (!selectors) return;
 
     // bol.de sometimes redirects /suche?sq=... to /suche#bol?sq=..., losing the query.
     if (hostname === "www.buecher.de" && location.pathname === "/suche" &&
@@ -639,6 +726,7 @@
       }
       if (selectors === thalia && (path === "/suche" || path.startsWith("/kategorie/"))) {
         return grid("main", ".tm-produktliste__eintrag", "a.tm-produkt-link, .tm-badges__badge", ".tm-preis-wrapper__verkaufspreis", {
+          priceLabel: hostname === "www.thalia.at" ? "brickmerge DE" : "brickmerge",
           identify(card) {
             const link = card.querySelector("a.tm-produkt-link");
             if (link?.origin !== location.origin || !/^\/shop\/home\/artikeldetails\/A\d+/.test(link.pathname)) return;
@@ -795,17 +883,299 @@
       }
     }
 
+    // Listing-only domains. Selectors identify the card, product name and current price.
+    // Generic price selectors require a single fully parseable amount (fourth field).
+    function catalogListing(host) {
+      const marketplace = ['a[class*="product-card-content_"][href*="/offers/"]',
+        '[class*="product-card-title_"]', '[class*="product-card-price_"]'];
+      const jtl = [".productbox", ".productbox-title a", ".productbox-price"];
+      const cs = [".m-product-card", ".m-product-card__name", ".m-product-card__price"];
+      const shops = {
+        "www.ideeundspiel.com": marketplace, "www.duo-shop.de": marketplace,
+        "lucky-bricks.de": jtl, "kiseba.com": jtl, "elbbricks.com": jtl,
+        "brickcoast.de": jtl,
+        "collector-expert.de": [".card", ".card__title a",
+          ".price--on-sale .price-item--sale, .price:not(.price--on-sale) .price__regular .price-item--regular"],
+        "www.computersalg.de": cs, "www.csmegastore.de": cs,
+        "www.cw-mobile.de": [".product-item", "a.product-item-link", ".price-final_price .price:not(.old-price *)"],
+        "www.brickmo.com": [".product--box", "a.product--title", ".price--default"],
+        "www.office-partner.de": [".listing-box", ".listing-box__product-name", ".price-widget .price"],
+        "www.jacob.de": [".product-box", "a.jacob-product-name", ".product-price"],
+        "www.coolshop.de": [".product__card", "a.product__card-link", ".product__card-price"],
+        "www.kaufland.de": ["a.base-product-tile", ".product-title", ".product-price__final-price"],
+        "www.ltoys.lu": ['a[href*="/product/"] article', "h3", "div.text-xl"],
+        "bausteinstore.de": ["li.product", ".woocommerce-loop-product__title a", ".price bdi"],
+        "www.coolblue.de": ["li", 'a[href*="/produkt/"]', "p span", true],
+        "www.conrad.de": ["article[data-product-id]", "h2 a", "span", true],
+        "www.galaxus.de": ["article", 'a[href*="/product/"]', "span, div", true],
+        "www.joybuy.de": ['div[class*="product_card_content__"]', 'div[class*="style_title__"]',
+          'div[class*="mainPriceText_wrapper__"]'],
+      };
+      const spec = shops[host];
+      if (!spec) return;
+      const [cardSelector, titleSelector, priceSelector, strictAmount] = spec;
+      const lookup = host === "elbbricks.com" || host === "www.galaxus.de" ? productReferences() : null;
+      return {
+        rootSelector: "body", cardSelector, itemSelector: cardSelector, priceSelector,
+        titleSelector: titleSelector + ", .jacob-article-manufacturer-number",
+        attributes: ["href", "title", "alt", "hidden", "aria-hidden", "data-product-id"],
+        priceLabel: /\.(at|lu)$/.test(host) ? "brickmerge DE" : "brickmerge",
+        place: (card, price, label) => price.after(label),
+        resolveProduct: lookup?.resolve,
+        readCard(card) {
+          const title = [...card.querySelectorAll(titleSelector)].find(node =>
+            node.closest(cardSelector) === card && (node.textContent.trim() || node.title || (host === "www.galaxus.de" && node.querySelector("img[alt]"))));
+          if (!title) return;
+          const link = title.closest("a[href]") || card.querySelector('a.listing-box__link, a[href*="/dp/"]');
+          if (link?.origin !== location.origin) return;
+          let name = title.textContent.trim() || title.title;
+          if (host === "www.ltoys.lu") name += " " + (card.querySelector("img[alt]")?.alt || "");
+          if (host === "www.galaxus.de") name = title.title || title.querySelector("img[alt]")?.alt || name;
+          name = name.trim().replace(/^(?:NEU\s*[-–—]\s*|Produktbild\s+)/i, "")
+            .replace(/^(\d{5})\s+LEGO[®™]?/i, "LEGO $1");
+          if (!/^LEGO[®™]?(?:\s|[-–—:])/i.test(name) || accessory(name)) return;
+          let id = listingSetId(name);
+          // Older models often follow the theme name. Require the number in the slug too.
+          if (!id && !/\b\d{5}\b/.test(name)) {
+            const older = name.match(/\b[1-9]\d{3}\b/g) || [];
+            if (older.length === 1 && link.pathname.split(/[-/_]/).includes(older[0])) {
+              id = listingSetId(name.replace(older[0], "Set " + older[0]));
+            }
+          }
+          const mpn = card.querySelector(".jacob-article-manufacturer-number")?.textContent.match(/\b\d{5}\b/)?.[0];
+          if (mpn && id && mpn !== id.split("-")[0]) return;
+          if (!id && mpn && !/\b\d{5}\b/.test(name)) id = listingSetId(name + " " + mpn);
+          if (id && conflictingProduct(link, id)) return;
+          const lookupURL = !id && !/\b\d{5}\b/.test(name) && lookup?.url(link);
+          if (!id && !lookupURL) return;
+          const offer = euroOffer(card, priceSelector, cardSelector, strictAmount);
+          if (!offer) return;
+          if (lookupURL) return lookup.read(lookupURL, offer);
+          return { ...offer, id };
+        },
+      };
+    }
+
+    function conflictingProduct(link, id) {
+      const slug = link?.pathname.split("/").filter(Boolean).pop() || "";
+      const numbers = slug.match(/(?<!\d)[1-9]\d{4}(?!\d)/g);
+      return /(?:^|[-_])lego/i.test(slug) && numbers && !numbers.includes(id.split("-")[0]);
+    }
+
+    function accessory(name) {
+      return /\b(?:(?:bau)?anleitung\w*|instructions?|lichtsets?|beleuchtung\w*|leerkarton|leerverpackung|ersatz\w*|konvolut|zubehör|aufkleber|vitrin\w*|wandbild|wandrahmen|wandhalterung|acrylbox|schaukasten|wall (?:mount|frame)|light(?:ing)? kit|moc|kompatibel|compatible|led|bundle\w*|multipack|nur (?:die )?ovp|display case|gebraucht\w*|used)\b/i.test(name);
+    }
+
+    // Only compare a single, positive EUR amount. Never subtract an RRP, range or unit price.
+    function euroCents(text) {
+      const value = text.trim().replace(/\s*\*+$/, "").trim();
+      if (!/^(?:€|EUR)|(?:€|EUR)$/i.test(value)) return;
+      const raw = value.replace(/^(?:€|EUR)\s*|\s*(?:€|EUR)$/gi, "");
+      if (!/^(?:\d{1,5}|\d{1,2}(?:\.\d{3}|,\d{3}|[ \u00a0\u202f]\d{3}))(?:[.,]\d{2})?$/.test(raw)) return;
+      const fraction = raw.match(/[.,](\d{2})$/)?.[1];
+      const euros = (fraction ? raw.slice(0, -3) : raw).replace(/\D/g, "");
+      return Number(euros) * 100 + Number(fraction || 0) || undefined;
+    }
+
+    function euroOffer(card, selector, cardSelector, strict = false) {
+      const offers = [];
+      for (const price of card.querySelectorAll(selector)) {
+        const text = price.textContent.trim();
+        if (!/(?:€|EUR)\s*\d|\d\s*(?:€|EUR)/i.test(text)) continue;
+        if (price.closest(cardSelector) !== card ||
+            price.closest("del, s, strike, [hidden], .old-price, .compare-at-price, [data-bm-listing]") ||
+            price.querySelector("[data-bm-listing]")) continue;
+        if (price.checkVisibility && !price.checkVisibility({ checkVisibilityCSS: true })) continue;
+        const discount = price.querySelector(".discount-amount")?.textContent.trim();
+        const cents = euroCents(discount && text.endsWith(discount) ? text.slice(0, -discount.length) : text);
+        if (strict && !cents) continue;
+        offers.push({ price, cents });
+      }
+      const first = offers[0];
+      if (first && offers.some(item => item.cents !== first.cents)) first.cents = undefined;
+      return first;
+    }
+
+    function priceDifference(cents, reference) {
+      const base = euroCents(reference);
+      if (!cents || !base) return "";
+      if (cents === base) return " · Bestpreis";
+      const amount = (Math.abs(cents - base) / 100).toLocaleString("de-DE", { style: "currency", currency: "EUR" });
+      return " · " + amount + (cents < base ? " unter bm" : " über bm");
+    }
+
+    function googleListing() {
+      const cardSelector = ".tF2Cxc, .g, .sh-dgr__content, .UC8ZCe, [data-offer-id], .ivg-i, [data-docid]";
+      const titleSelector = 'h3, .gkQHve, .tAxDx, [role="heading"], .Q6A6Dc, img[alt]';
+      const priceSelector = ".VbBaOe, .a8Pemb, .T14wmb, .lmQWe";
+      let summary, expiry;
+
+      function query() {
+        const q = new URLSearchParams(location.search).get("q") || "";
+        if (/\bLEGO\b/i.test(q) && !accessory(q)) return q;
+      }
+
+      function readCard(card) {
+        if (!query()) return;
+        const image = card.matches(".ivg-i, [data-docid]");
+        const organic = card.matches(".tF2Cxc, .g");
+        const titles = organic ? "a[href] h3" : image ? "img[alt], .Q6A6Dc" : "h3, .gkQHve, .tAxDx, [role=heading]";
+        const title = [...card.querySelectorAll(titles)].find(node =>
+          node.closest(cardSelector) === card && (node.alt || node.textContent.trim()));
+        if (!title) return;
+        const name = (title.alt || title.textContent).trim();
+        if (!/\bLEGO\b/i.test(name) || accessory(name)) return;
+        const id = listingSetId("LEGO " + name);
+        if (!id || conflictingProduct(title.closest("a[href]"), id)) return;
+        let offer = euroOffer(card, priceSelector, cardSelector);
+        if (!offer && !organic && !image) offer = euroOffer(card, "span", cardSelector, true);
+        // Organic links and images often have no comparable offer.
+        return { id, ...offer, price: offer?.price || title };
+      }
+
+      function onQuote(item, entry) {
+        const q = query();
+        if (!q || listingSetId("LEGO " + q) !== item.id) return;
+        const root = document.querySelector("#search, #rso") || document.querySelector("main, [role=main]");
+        if (!root || root.closest(cardSelector)) return;
+        if (!summary?.isConnected) {
+          summary = document.createElement("a");
+          summary.dataset.bmSummary = item.id;
+          summary.rel = "noreferrer noopener";
+          summary.target = "_blank";
+          summary.href = websiteUrl(item.id);
+          if (getComputedStyle(root).display === "contents" && root.closest("#rcnt")) {
+            root.closest("#rcnt").before(summary);
+          } else root.prepend(summary);
+        }
+        summary.textContent = "LEGO " + item.id.replace(/-1$/, "") + " · brickmerge DE ab " + entry.price;
+        summary.title = item.label.title;
+        clearTimeout(expiry);
+        expiry = setTimeout(() => summary.remove(), Math.max(0, entry.expires - Date.now()));
+      }
+
+      return {
+        rootSelector: "body", cardSelector, itemSelector: cardSelector, titleSelector,
+        attributes: ["href", "alt", "data-offer-id", "data-docid", "aria-hidden", "hidden"],
+        priceSelector: priceSelector + ", span", priceLabel: "brickmerge DE",
+        readCard, onQuote,
+        ownsOverlay(card, hit) {
+          // Shopping places the click target over its visual card, as a sibling.
+          const overlay = hit?.closest(".njFjte[role=button]");
+          if (!overlay || !card.matches(".UC8ZCe")) return false;
+          const name = card.querySelector(".gkQHve")?.textContent.trim();
+          return Boolean(name && overlay.getAttribute("aria-label")?.startsWith(name + "."));
+        },
+        place(card, price, label) {
+          if (card.matches(".ivg-i, [data-docid]")) {
+            const frame = card.querySelector("img[alt]")?.parentElement;
+            if (frame) {
+              if (getComputedStyle(frame).position === "static") frame.style.position = "relative";
+              label.dataset.bmImage = "";
+              frame.append(label);
+              return;
+            }
+          }
+          if (card.matches(".UC8ZCe")) {
+            const row = price.closest('[role="group"]');
+            (row && card.contains(row) ? row : price).after(label);
+            return;
+          }
+          const anchor = price.closest("a");
+          const target = anchor && anchor !== card && card.contains(anchor) ? anchor : price;
+          target.after(label);
+        },
+        onNavigate(refresh) {
+          let current = location.href;
+          const changed = () => {
+            if (location.href === current) return;
+            current = location.href;
+            summary?.remove();
+            refresh();
+          };
+          window.navigation?.addEventListener("currententrychange", changed);
+          window.addEventListener("popstate", changed);
+        },
+      };
+    }
+
+    // Some LEGO cards omit the manufacturer's number. Only allow public product paths,
+    // with no query, cookies, redirect, or referrer. URLs stay local to this page.
+    function productReferences() {
+      const known = new Map();
+      let stopped = false;
+      return {
+        url(link) {
+          const product = hostname === "elbbricks.com" ? /^\/LEGO-[\w-]+\/?$/i :
+            /^\/de\/s\d+\/product\/lego-[\w-]+-\d+\/?$/i;
+          if (link.origin === location.origin && product.test(link.pathname)) return link.origin + link.pathname;
+        },
+        read(url, offer) {
+          if (known.has(url)) {
+            const id = known.get(url);
+            if (id) return { ...offer, id };
+          } else if (!stopped) return { ...offer, lookupURL: url };
+        },
+        async resolve(url) {
+          if (stopped || known.has(url)) return;
+          known.set(url, null);
+          try {
+            const response = await fetch(url, {
+              credentials: "omit", referrerPolicy: "no-referrer", redirect: "error", signal: AbortSignal.timeout(8000),
+            });
+            if (!response.ok) {
+              if ([401, 403, 429, 503].includes(response.status)) stopped = true;
+              return;
+            }
+            if (!response.headers.get("content-type")?.includes("text/html")) return;
+            const template = document.createElement("template");
+            template.innerHTML = await response.text();
+            const numbers = new Set();
+            function add(value) {
+              const number = String(value).trim();
+              if (/^[1-9]\d{4}$/.test(number)) numbers.add(number);
+            }
+            for (const node of template.content.querySelectorAll('[itemprop="mpn"]')) {
+              add(node.getAttribute("content") || node.textContent);
+            }
+            if (hostname === "www.galaxus.de") {
+              // The specification table can be deferred until the visitor expands it.
+              for (const meta of template.content.querySelectorAll('meta[name="description"], meta[property="og:description"]')) {
+                const description = meta.content.trim();
+                const model = /^(?:(?:das|der|die)\s+)?LEGO[®™]?\s+(?:(?:set|technic|city|icons|friends|star wars|duplo)[®™]?\s+)?([1-9]\d{4})\b/i.exec(description);
+                if (model && !accessory(description) && listingSetId("LEGO " + description) === model[1] + "-1") add(model[1]);
+              }
+              for (const row of template.content.querySelectorAll("tr")) {
+                const [field, value] = row.cells;
+                if (/^(?:LEGO Produktnummer|Herstellernr\.)$/.test(field?.textContent.trim())) add(value?.textContent);
+              }
+            }
+            for (const node of template.content.querySelectorAll('script[type="application/ld+json"]')) {
+              let data;
+              try { data = JSON.parse(node.textContent); } catch { continue; }
+              for (const product of [data?.["@graph"] || data].flat()) {
+                if (product?.["@type"] === "Product") add(product.mpn);
+              }
+            }
+            if (numbers.size === 1) known.set(url, numbers.values().next().value + "-1");
+          } catch {
+            // A missing or unreadable MPN must not turn a merchant SKU into a price lookup.
+          }
+        },
+      };
+    }
+
     function listingSetId(name) {
-      if (!name || !/^(?:(?:Gesponsert|Sponsored|Sponsorisé|Patrocinado)\s*[-–—:·]\s*)?LEGO[®™]?(?=\s|[-–—:])/i.test(name)) return;
+      if (!name || !/^(?:(?:Gesponsert|Sponsored|Sponsorisé|Patrocinado|Sponsorizzato)\s*[-–—:·]\s*)?LEGO[®™]?(?=\s|[-–—:])/i.test(name)) return;
       if (/\b(?:bundles?|multipack|doppelpack|ersatzteile?|leuchtsteine?|beleuchtung\w*|lichtset|vitrin[ea]s?|vitrinen|display case|light(?:ing)? kit|led|kompatibel mit)\b/i.test(name)) return;
-      if (/(?:éclairage|iluminación|kit de luces|pièces de rechange|piezas de repuesto|compatible (?:avec|con)|\b(?:lot|pack) de \d)/i.test(name)) return;
+      if (/(?:éclairage|iluminación|kit de luces|kit di luci|illuminazione|ricambi|compatibile con|pièces de rechange|piezas de repuesto|compatible (?:avec|con)|\b(?:lot|pack) de \d)/i.test(name)) return;
 
       // A model year (e.g. 1966), piece count or seller's accessory reference is not a set ID.
       const ids = new Set();
       for (const match of name.matchAll(/\b([1-9]\d{3,4})(?:-([1-9]\d?))?\b(?!-\d)/g)) {
         const [token, number, variant] = match;
         const rest = name.slice(match.index + token.length);
-        if (/^\s*[- ]?\s*(?:teile?|teilig\w*|stück|pi[eè]ces?|piezas?|pcs)\b/i.test(rest)) continue;
+        if (/^\s*[- ]?\s*(?:teile?|teilig\w*|stück|pi[eè]ces?|piezas?|pezzi|pcs)\b/i.test(rest)) continue;
         if (number.length === 4 && (/^(?:19|20)\d{2}$/.test(number) ||
             !/(?:LEGO[®™]?|Set(?:-?Nr\.?)?)\s*$/i.test(name.slice(0, match.index)))) continue;
         ids.add(number + "-" + (variant || "1"));
@@ -862,6 +1232,7 @@
     function startListing({
       rootSelector, headerSelector, cardSelector, itemSelector,
       titleSelector, priceSelector, attributes, setId, place, priceLabel = "brickmerge",
+      readCard, resolveProduct, onQuote, onNavigate, ownsOverlay,
     }) {
       const badge = "[data-bm-listing]";
       const cards = new WeakMap();
@@ -869,14 +1240,17 @@
       const visible = new Set();
       const cache = new Map();
       const starts = [];
+      let nextProduct = 0;
       const dwell = 300;
       const minute = 60000;
       let timer, observer, headerHeight, busy = false, stopped = false, nextStart = 0;
 
       const css = document.createElement("style");
       css.textContent = `
-        [data-bm-listing] {
+        [data-bm-summary], [data-bm-listing] {
           display: block;
+          box-sizing: border-box;
+          white-space: normal;
           width: fit-content;
           max-width: 100%;
           margin-inline-end: .25rem;
@@ -887,13 +1261,21 @@
           background: #ffeaef;
           pointer-events: auto;
         }
+        a[data-bm-summary] {
+          margin: 8px 16px; padding: 6px 10px; text-decoration: underline;
+          grid-column: 1 / -1; max-width: calc(100% - 32px); justify-self: start;
+        }
+        [data-bm-listing][data-bm-image] {
+          position: absolute; inset: 4px auto auto 4px; max-width: calc(100% - 8px);
+          z-index: 1; pointer-events: none; line-height: 1.25;
+        }
         #search [data-bm-listing], [data-test="mms-cofr-product-card"] [data-bm-listing] { font-size: 13px; margin: 3px 0; padding: 2px 5px; }
         /* Wrap below the shop price in the narrow desktop price column. */
         @media (min-width: 768px) and (max-width: 1199px) {
           .listing [data-bm-listing] { order: 3; margin-inline-end: 0; }
         }
         @media (prefers-color-scheme: dark) {
-          [data-bm-listing] { color: #ffd5df; background: #500d1e; }
+          a[data-bm-summary], [data-bm-listing] { color: #ffd5df; background: #500d1e; }
         }`;
 
       function render(item, entry) {
@@ -903,9 +1285,10 @@
         item.label = label;
         item.fetchedAt = entry.at;
         label.dataset.bmListing = item.id;
-        label.textContent = priceLabel + " " + entry.price;
+        label.textContent = priceLabel + " " + entry.price + priceDifference(item.cents, entry.price);
         label.title = "Brickmerge · Abgerufen am " + new Date(entry.at).toLocaleString("de-DE");
         if (!label.isConnected) place(item.card, item.price, label);
+        onQuote?.(item, entry);
       }
 
       function remember(id, price, at) {
@@ -1079,12 +1462,32 @@
         }
       }
 
-      function isCurrent({ card, price, id }) {
-        if (!price.isConnected || !card.contains(price) || setId(card, price) !== id) return false;
+      async function resolveReference(url) {
+        busy = true;
+        try {
+          await resolveProduct(url);
+        } finally {
+          nextProduct = performance.now() + 10000;
+          busy = false;
+          for (const item of [...prices.values()]) {
+            if (item.lookupURL === url) reconcile(item.card);
+          }
+          schedule();
+        }
+      }
+
+      function isCurrent({ card, price, id, lookupURL, cents }) {
+        if (!price.isConnected || !card.contains(price)) return false;
+        if (readCard) {
+          const current = readCard(card);
+          if (!current || current.price !== price || current.id !== id ||
+              current.lookupURL !== lookupURL || current.cents !== cents) return false;
+        } else if (setId(card, price) !== id) return false;
         if (price.checkVisibility && !price.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) return false;
         const rect = price.getBoundingClientRect();
         const x = rect.left + rect.width / 2, y = rect.top + rect.height / 2;
-        return rect.width && rect.height && y >= headerHeight && card.contains(document.elementFromPoint(x, y));
+        const hit = document.elementFromPoint(x, y);
+        return rect.width && rect.height && y >= headerHeight && (card.contains(hit) || ownsOverlay?.(card, hit));
       }
 
       // The visible set doubles as the queue. At most one request runs for all cards.
@@ -1103,7 +1506,8 @@
             continue;
           }
           if (item.label?.isConnected || busy || stopped) continue;
-          const due = item.checkShared ? item.readyAt : Math.max(item.readyAt, slot);
+          const due = item.lookupURL ? Math.max(item.readyAt, nextProduct) :
+            item.checkShared ? item.readyAt : Math.max(item.readyAt, slot);
           if (due > now) {
             wakeAt = Math.min(wakeAt, due);
             continue;
@@ -1111,10 +1515,11 @@
           const priority = item.card.matches(":focus-within") ? 2 : item.card.matches(":hover") ? 1 : 0;
           if (priority > best) {
             best = priority;
-            chosen = item.id;
+            chosen = item;
           }
         }
-        if (chosen) load(chosen);
+        if (chosen?.lookupURL) resolveReference(chosen.lookupURL);
+        else if (chosen) load(chosen.id);
         else if (Number.isFinite(wakeAt)) timer = setTimeout(pump, Math.min(2147483647, Math.ceil(wakeAt - now)));
       }
 
@@ -1141,10 +1546,14 @@
       }
 
       function reconcile(card) {
-        const price = card.isConnected && card.matches(itemSelector) && card.querySelector(priceSelector);
-        const id = price && setId(card, price);
+        const candidate = card.isConnected && card.matches(itemSelector);
+        const offer = candidate && readCard?.(card);
+        const price = candidate && (readCard ? offer?.price : card.querySelector(priceSelector));
+        const id = price && (readCard ? offer.id : setId(card, price));
+        const { lookupURL, cents } = offer || {};
         const old = cards.get(card);
-        if (old && old.id === id && old.price === price) return;
+        if (old && old.id === id && old.price === price &&
+            old.lookupURL === lookupURL && old.cents === cents) return;
         if (old) {
           observer.unobserve(old.price);
           visible.delete(old);
@@ -1152,9 +1561,11 @@
           cards.delete(card);
         }
         // Cloned cards may already contain the previous set's comparison.
-        card.querySelectorAll(badge).forEach(label => label.remove());
-        if (!id) return;
-        const item = { id, price, card };
+        card.querySelectorAll(badge).forEach(label => {
+          if (!readCard || label.closest(cardSelector) === card) label.remove();
+        });
+        if (!id && !lookupURL) return;
+        const item = { id, price, card, lookupURL, cents };
         cards.set(card, item);
         prices.set(price, item);
         observer.observe(price);
@@ -1163,6 +1574,10 @@
       observePrices();
       if (header) new ResizeObserver(observePrices).observe(header);
       document.querySelectorAll(itemSelector).forEach(reconcile);
+      onNavigate?.(() => {
+        document.querySelectorAll(itemSelector).forEach(reconcile);
+        schedule();
+      });
       let root;
       const changesObserver = new MutationObserver(changes => {
         if (!root.isConnected) watchRoot();
@@ -1175,10 +1590,10 @@
           if (nodes.length && nodes.every(node => node.matches?.(badge))) continue;
           const card = target.closest(cardSelector);
           if (card) dirty.add(card);
-          else for (const node of nodes) {
+          if (!card || readCard) for (const node of nodes) {
             if (node.nodeType !== 1) continue;
             if (node.matches(cardSelector)) dirty.add(node);
-            else node.querySelectorAll(cardSelector).forEach(child => dirty.add(child));
+            if (readCard || !node.matches(cardSelector)) node.querySelectorAll(cardSelector).forEach(child => dirty.add(child));
           }
         }
         dirty.forEach(reconcile);
