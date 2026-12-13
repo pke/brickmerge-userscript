@@ -1,6 +1,24 @@
 import { checkOffer } from "../../../cypress/support/offer"
 
 describe("Shop price resolvers", () => {
+  for (const [name, failure] of [
+    ["404", { statusCode: 404, body: { title: "Error", status: 404, detail: "LEGO 3871 not found" } }],
+    ["503 with stale data", { statusCode: 503, body: { title: "Bestpreis", links: [
+      { rel: "self", title: "1 €", href: "https://www.brickmerge.de/stale" },
+    ] } }],
+    ["malformed JSON", { statusCode: 200, body: "{" }],
+    ["missing offer", { statusCode: 200, body: { title: "Bestpreis", links: [] } }],
+  ]) {
+    it(`replaces the eBay loading indicator with a direct set link for ${name}`, () => {
+      checkOffer({
+        url: "https://www.ebay.de/itm/166420874641",
+        set: "3871",
+        markup: '<div class="x-bin-price">49,00 €</div>',
+        failure,
+      })
+    })
+  }
+
   it("finds the Steinehelden product price", () => {
     checkOffer({
       url: "https://steinehelden.de/lego-creator-expert-orchidee-10311/",
