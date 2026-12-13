@@ -44,6 +44,13 @@ In `brickmerge.user.js` wählt `const priceSource = "website"` die Webseite aus.
 
 MyToys verweist auf OTTO und Digitalo auf die [FAQ von Voelkner](https://www.voelkner.de/digitalo-FAQ.html). Die früheren Detailseiten dieser beiden Shops sind nicht mehr verfügbar.
 
+## Tests
+
+Nach der Installation der Abhängigkeiten im Projekt und im Verzeichnis `tests` führt `npm run test:all` beide Testläufe aus. Die Tests verwenden lokale Beispieldaten und benötigen keinen Brickmerge-Schlüssel.
+
+* `npm test` startet Jest für die API und die Browseranbindung. Die Playwright-Beispiele unter `tests/tests` und `tests/tests-examples` gehören zu einem eigenen Testläufer.
+* `npm run test:node` prüft die Adapter, Setnummern, Preispositionen und den dynamischen Neuaufbau in Chrome. Für die Shopseiten werden reduzierte HTML-Beispiele verwendet. Bei Änderungen der Shops müssen die Selektoren auch am aktuellen Produkt geprüft werden.
+
 ## Neuen Shop vorschlagen
 
 Dazu einfach diese [Eingabemaske](https://github.com/pke/brickmerge-userscript/issues/new?template=new-site.yml) ausfüllen.
