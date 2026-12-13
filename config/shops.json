@@ -1,0 +1,231 @@
+{
+  "www.alternate.de": {
+    "name": "Alternate",
+    "detail": ["/LEGO/10311-Orchidee/html/product/1818749", "/html/product/1818749"],
+    "listing": ["/listing.xhtml?q=lego", "/Spielzeug/LEGO", "/Klemmbausteine/Spielzeug/LEGO-Technic"]
+  },
+  "www.alza.at": {
+    "name": "Alza.at",
+    "detail": ["/spielzeug/lego-creator-10311-orchidee-d7390308.htm"],
+    "listing": ["/search.htm?exps=lego", "/spielzeug/lego-technic/18851176.htm"]
+  },
+  "www.alza.de": {
+    "name": "Alza.de",
+    "detail": ["/spielzeug/lego-creator-10311-orchidee-d7390308.htm"],
+    "listing": ["/search.htm?exps=lego", "/spielzeug/lego-technic/18851176.htm"]
+  },
+  "www.amazon.de": {
+    "name": "Amazon.de",
+    "detail": ["/dp/B0BV7BMPVS", "/gp/product/B0BV7BMPVS", "/gp/aw/d/B0BV7BMPVS"],
+    "listing": ["/s?k=lego", "/s", "/s/ref=nb_sb_noss?field-keywords=lego"]
+  },
+  "www.amazon.es": {
+    "name": "Amazon.es",
+    "detail": ["/dp/B0BV7BMPVS", "/gp/product/B0BV7BMPVS", "/gp/aw/d/B0BV7BMPVS"],
+    "listing": ["/s?k=lego", "/s", "/s/ref=nb_sb_noss?field-keywords=lego"]
+  },
+  "www.amazon.fr": {
+    "name": "Amazon.fr",
+    "detail": ["/dp/B0BV7BMPVS", "/gp/product/B0BV7BMPVS", "/gp/aw/d/B0BV7BMPVS"],
+    "listing": ["/s?k=lego", "/s", "/s/ref=nb_sb_noss?field-keywords=lego"]
+  },
+  "www.amazon.it": {
+    "name": "Amazon.it",
+    "listing": ["/s?k=lego", "/s", "/s/ref=nb_sb_noss?field-keywords=lego"]
+  },
+  "bausteinstore.de": {
+    "name": "Bausteinstore",
+    "listing": ["/lego-technic/"]
+  },
+  "www.bol.de": {
+    "name": "bol.de",
+    "detail": ["/shop/home/artikeldetails/A1062255737"],
+    "listing": ["/suche?sq=lego", "/suche", "/kategorie/lego-technic-10213/"]
+  },
+  "brickcoast.de": {
+    "name": "BrickCoast",
+    "listing": ["/LEGO-Technic"]
+  },
+  "www.brickmo.com": {
+    "name": "Brickmo",
+    "listing": ["/lego/lego-technic/", "/neu-bei-brickmo/lego/", "/search?sSearch=lego", "/neuheiten/lego/"]
+  },
+  "www.buecher.de": {
+    "name": "bücher.de",
+    "detail": ["/shop/home/artikeldetails/A1062255737#bol"],
+    "listing": ["/suche?sq=lego", "/suche", "/kategorie/lego-technic-10213/"]
+  },
+  "collector-expert.de": {
+    "name": "Collector Expert",
+    "listing": ["/collections/lego", "/search?q=lego"]
+  },
+  "www.computersalg.de": {
+    "name": "ComputerSalg",
+    "listing": ["/l/4076/lego-technik", "/s/lego", "/search?q=lego", "/suche?q=lego", "/q/lego"]
+  },
+  "www.conrad.de": {
+    "name": "Conrad",
+    "listing": ["/de/o/lego-technic-0602022.html", "/de/search.html?search=lego", "/de/marken/lego.html", "/de/brands/lego.html"]
+  },
+  "www.coolblue.de": {
+    "name": "Coolblue",
+    "listing": ["/lego/lego-technic", "/suche?query=lego", "/search?query=lego"]
+  },
+  "www.coolshop.de": {
+    "name": "Coolshop",
+    "listing": ["/spielzeug/bau-und-konstruktionsspielzeug/", "/suche?q=lego", "/search?q=lego"]
+  },
+  "www.csmegastore.de": {
+    "name": "CS Megastore",
+    "listing": ["/l/4076/lego-technik", "/s/lego", "/search?q=lego", "/suche?q=lego", "/q/lego"]
+  },
+  "www.cw-mobile.de": {
+    "name": "CW Mobile",
+    "listing": ["/catalogsearch/result/?q=lego", "/home/spielwaren/lego/"]
+  },
+  "www.disneystore.de": {
+    "name": "Disney Store",
+    "detail": ["/lego-10311.html"],
+    "listing": ["/search?q=lego", "/marken/lego"]
+  },
+  "www.duo-shop.de": {
+    "name": "duo-shop",
+    "listing": ["/produkte/spielzeug/konstruktionsspielzeug/", "/suche/?q=lego", "/search?q=lego", "/angebote/lego", "/offers?q=lego"]
+  },
+  "www.ebay.de": {
+    "name": "eBay",
+    "detail": ["/itm/407166781743"],
+    "listing": ["/sch/i.html?_nkw=lego", "/b/LEGO-Technic/123"]
+  },
+  "elbbricks.com": {
+    "name": "Elbbricks",
+    "listing": ["/Technic"]
+  },
+  "www.galeria.de": {
+    "name": "Galeria",
+    "detail": ["/produkt/lego-lego-icons-10311-orchidee-5702017224336"],
+    "listing": ["/suche?q=lego", "/marken/lego-r/technic"]
+  },
+  "www.galaxus.de": {
+    "name": "Galaxus",
+    "listing": ["/de/search?q=lego", "/de/s5/producttype/lego-277", "/de/brand/lego-18", "/de/s5/brand/lego-18"]
+  },
+  "www.google.at": {
+    "name": "Google.at",
+    "listing": ["/search?q=LEGO+42172", "/shopping?q=LEGO+42172", "/images?q=LEGO+42172"]
+  },
+  "www.google.com": {
+    "name": "Google.com",
+    "listing": ["/search?q=LEGO+42172", "/shopping?q=LEGO+42172", "/images?q=LEGO+42172"]
+  },
+  "www.google.de": {
+    "name": "Google.de",
+    "listing": ["/search?q=LEGO+42172", "/shopping?q=LEGO+42172", "/images?q=LEGO+42172"]
+  },
+  "www.ideeundspiel.com": {
+    "name": "idee+spiel",
+    "listing": ["/produkte/spielzeug/konstruktionsspielzeug/", "/suche/?q=lego", "/search?q=lego", "/angebote/lego", "/offers?q=lego"]
+  },
+  "www.jacob.de": {
+    "name": "Jacob",
+    "listing": ["/markenwelt/lego/", "/suche?q=lego", "/search?q=lego", "/produkte/spielzeug-lego/"]
+  },
+  "www.jb-spielwaren.de": {
+    "name": "JB Spielwaren",
+    "detail": ["/lego-10311-orchidee/a-10311/"],
+    "listing": ["/lego-technic/"]
+  },
+  "www.joybuy.de": {
+    "name": "Joybuy",
+    "listing": ["/cms/lego", "/search?q=lego", "/s/lego", "/category/lego"]
+  },
+  "www.kaufland.de": {
+    "name": "Kaufland",
+    "listing": ["/s/?search_value=lego", "/c/lego-technic/"]
+  },
+  "kiseba.com": {
+    "name": "Kiseba",
+    "listing": ["/lego"]
+  },
+  "www.kleinanzeigen.de": {
+    "name": "Kleinanzeigen",
+    "detail": ["/s-anzeige/lego-botanicals-orchidee-10311/3513386412-23-2127"],
+    "listing": ["/s-lego-technic/k0", "/s-lego/c23", "/s-lego/l123"]
+  },
+  "www.lego.com": {
+    "name": "LEGO Shop",
+    "detail": ["/de-de/product/orchid-10311"],
+    "listing": ["/de-de/search?q=lego", "/de-de/themes/technic", "/de-de/categories/vehicles"]
+  },
+  "www.ltoys.lu": {
+    "name": "LToys",
+    "listing": ["/page/brand/lego", "/search?q=lego", "/suche?q=lego", "/category/lego/"]
+  },
+  "lucky-bricks.de": {
+    "name": "Lucky Bricks",
+    "listing": ["/LEGO"]
+  },
+  "www.mediamarkt.de": {
+    "name": "MediaMarkt",
+    "detail": ["/de/product/_lego-10311-orchidee.html"],
+    "listing": ["/de/search.html?query=lego", "/de/category/lego-technic-4253.html"]
+  },
+  "www.mueller.de": {
+    "name": "Müller",
+    "detail": ["/p/lego-10311-orchidee/"],
+    "listing": ["/search/?q=lego", "/b/lego/technic/"]
+  },
+  "www.office-partner.de": {
+    "name": "Office Partner",
+    "listing": ["/search?query=lego", "/freizeit-hobby/lego/"]
+  },
+  "www.otto.de": {
+    "name": "OTTO",
+    "detail": ["/p/orchidee-10311-lego-botanicals-konstruktionsspielsteine-608-st-made-in-europe-C1512264359/"],
+    "listing": ["/mytoys/", "/suche/lego/", "/spielzeug/bausaetze/bausteine/?marke=lego"]
+  },
+  "www.proshop.de": {
+    "name": "Proshop",
+    "detail": ["/LEGO/LEGO-10311/123"],
+    "listing": ["/?s=lego", "/LEGO-Technic"]
+  },
+  "www.saturn.de": {
+    "name": "Saturn",
+    "detail": ["/de/product/_lego-10311-orchidee.html"],
+    "listing": ["/de/search.html?query=lego", "/de/category/lego-technic-4253.html"]
+  },
+  "www.shopdisney.de": {
+    "name": "shopDisney",
+    "detail": ["/lego-10311.html"],
+    "listing": ["/search?q=lego", "/marken/lego"]
+  },
+  "www.smythstoys.com": {
+    "name": "Smyths Toys",
+    "detail": ["/de/de-de/spielzeug/lego/lego-botanicals/lego-botanicals-10311-orchidee/p/204044"],
+    "listing": ["/de/de-de/search?text=lego", "/de/de-de/search/?text=lego", "/de/de-de/spielzeug/lego/lego-technic/c/123"]
+  },
+  "steinehelden.de": {
+    "name": "SteineHelden",
+    "detail": ["/lego-creator-expert-orchidee-10311/"],
+    "listing": ["/search?search=lego"]
+  },
+  "www.thalia.at": {
+    "name": "Thalia.at",
+    "listing": ["/suche?sq=lego", "/suche", "/kategorie/lego-technic-10213/"]
+  },
+  "www.thalia.de": {
+    "name": "Thalia.de",
+    "detail": ["/shop/home/artikeldetails/A1062255737"],
+    "listing": ["/suche?sq=lego", "/suche", "/kategorie/lego-technic-10213/"]
+  },
+  "www.toymi.eu": {
+    "name": "Toymi",
+    "detail": ["/LEGO-10311"],
+    "listing": ["/lego-technic", "/LEGO_Technic", "/?qs=lego", "/search?q=lego", "/navi.php?qs=lego"]
+  },
+  "www.toys-for-fun.com": {
+    "name": "Toys for Fun",
+    "detail": ["/de/lego-orchidee-10311.html"],
+    "listing": ["/de/catalogsearch/result/?q=lego", "/de/lego/technic.html"]
+  }
+}
