@@ -13,23 +13,26 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write # to be able to publish a GitHub release
-      issues: write # to be able to comment on released issues
-      pull-requests: write # to be able to comment on released pull requests
-      id-token: write # to enable use of OIDC for npm provenance
     steps:
       - name: Checkout
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Setup Node.js
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v7
         with:
           node-version: "lts/*"
-      - name: Install dependencies
-        run: npm i -g semantic-release@25.0.9 @semantic-release/exec@7.1.0 @semantic-release/git@11.0.1
-      #- name: Verify the integrity of provenance attestations and registry signatures for installed dependencies
-      #  run: npm audit signatures
+          package-manager-cache: false
+      - name: Install release tools
+        run: |
+          npm install --prefix "$RUNNER_TEMP/release" --no-save --ignore-scripts --no-audit --no-fund \
+            semantic-release@25.0.9 \
+            @semantic-release/commit-analyzer@13.0.1 \
+            @semantic-release/release-notes-generator@14.1.1 \
+            @semantic-release/exec@7.1.0 \
+            @semantic-release/git@11.0.1 \
+            @semantic-release/github@12.0.11
       - name: Release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: semantic-release
+        run: '"$RUNNER_TEMP/release/node_modules/.bin/semantic-release"'

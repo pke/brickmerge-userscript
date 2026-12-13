@@ -1,6 +1,7 @@
 {
   "plugins": [
     "@semantic-release/commit-analyzer",
+    "@semantic-release/release-notes-generator",
     [
       "@semantic-release/exec",
       {
@@ -10,6 +11,11 @@
     ["@semantic-release/git", {
       "assets": ["brickmerge.user.js"],
       "message": "chore(release): ${nextRelease.version} [skip ci]\n\n${nextRelease.notes}"
+    }],
+    ["@semantic-release/github", {
+      "assets": ["brickmerge.user.js"],
+      "successCommentCondition": false,
+      "failCommentCondition": false
     }]
   ]
 }
