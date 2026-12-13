@@ -4,7 +4,7 @@ import puppeteer from "puppeteer"
 import { catalogCases, googlePaths } from "./catalog-cases.mjs"
 import browserOptions from "./browser.cjs"
 import { detailCases as cases, lego } from "./detail-cases.mjs"
-import { patterns, script, matches } from "./registry.mjs"
+import { patterns, script, matches, targets } from "./registry.mjs"
 
 let browser
 before(async () => { browser = await puppeteer.launch(await browserOptions(puppeteer)) })
@@ -60,11 +60,80 @@ async function check(page, id = "10311", count = 1) {
   })
 }
 
+const primaryPaths = new Map()
 for (const [path, markup, title = "LEGO 10311 Orchidee"] of cases) {
+  const host = path.split("/")[0]
+  if (!primaryPaths.has(host)) primaryPaths.set(host, path)
   test("places one comparison above the main offer at " + path, async t => {
     const heading = markup.includes("<h1") ? "" : "<h1>LEGO 10311 Orchidee</h1>"
-    await check(await open(t, path, heading + markup, title))
+    const page = await open(t, path, heading + markup, title)
+    if (path === primaryPaths.get(host)) {
+      assert.ok(await page.$eval("[data-anchor]", (el, css) => el.matches(css), targets[host][0]))
+    }
+    await check(page)
   })
+}
+
+// Sites sharing the same ordered selector list also share fallback layouts.
+const fallbacks = {
+  "www.alternate.de": ['<div id="product-top-right"><span class="price" data-anchor>49 €</span></div>'],
+  "www.alza.de": ['<div class="price-detail__row" data-anchor>49 €</div>'],
+  "www.amazon.de": ["corePrice_feature_div", "apex_desktop", "usedBuySection", "price"].map(id =>
+    `<div id="corePriceDisplay_desktop_feature_div" hidden>99 €</div><div id="${id}" data-anchor>49 €</div>`),
+  "www.thalia.de": [
+    '<artikel-preis><span data-test="artikelpreis" data-anchor>49 €</span></artikel-preis>',
+    '<artikel-informationen data-anchor>49 €</artikel-informationen>',
+  ],
+  "www.disneystore.de": [
+    '<section class="product-detail"><div class="prices" data-anchor>49 €</div></section>',
+    '<div class="prices" data-anchor>49 €</div>',
+  ],
+  "www.ebay.de": [
+    '<div class="x-price-primary" data-anchor>49 €</div>',
+    cases.find(([path]) => path === "www.ebay.de/itm/167931372380")[1],
+  ],
+  "www.galeria.de": ['<div data-testid="productDetails"><h1 data-anchor>LEGO 10311</h1></div>'],
+  "www.jb-spielwaren.de": ['<div class="widget-availability" data-anchor>Lieferbar</div>'],
+  "www.kleinanzeigen.de": [
+    '<h2 id="viewad-price" data-anchor>49 €</h2>',
+    '<div class="ad-keydetails--price-and-shipping" data-anchor>49 €</div>',
+  ],
+  "www.lego.com": [
+    '<div data-test="product-overview-div"><span data-test="product-price" data-anchor>49 €</span></div>',
+    '<div class="PriceAvailabilityWrapper_1"><span data-test="product-price" data-anchor>49 €</span></div>',
+  ],
+  "www.mediamarkt.de": ['<div data-test="mms-pdp-offer-selection" data-anchor>49 €</div>'],
+  "www.mueller.de": ['<div class="mu-product-price mu-product-details-page__price" data-anchor>49 €</div>'],
+  "www.otto.de": ['<div class="pdp_price__inner" data-anchor>49 €</div>'],
+  "www.smythstoys.com": ['<div id="product-info"><div itemprop="price" data-anchor>49 €</div></div>'],
+  "steinehelden.de": ['<div itemprop="offers"><span class="product--tax" data-anchor>inkl. MwSt.</span></div>'],
+  "www.toymi.eu": [
+    '<form id="buy_form"><span class="delivery-status" data-anchor>Lieferbar</span></form>',
+    '<span class="price h1" data-anchor>49 €</span>',
+  ],
+}
+
+test("every detail selector has a placement case, including ordered alternatives", () => {
+  for (const selectors of new Set(Object.values(targets))) {
+    const hosts = Object.keys(targets).filter(host => targets[host] === selectors)
+    assert.ok(cases.some(([path]) => hosts.includes(path.split("/")[0])), hosts.join(", "))
+    const layouts = hosts.flatMap(host => fallbacks[host] || [])
+    assert.equal(layouts.length, selectors.length - 1, "Missing or obsolete layouts for " + hosts.join(", "))
+  }
+})
+
+for (const [host, layouts] of Object.entries(fallbacks)) {
+  const path = primaryPaths.get(host)
+  for (const [index, html] of layouts.entries()) {
+    const selector = targets[host][index + 1]
+    test(host + " places and restores one comparison at " + selector, async t => {
+      const page = await open(t, path, html, "LEGO 10311 Orchidee")
+      assert.ok(await page.$eval("[data-anchor]", (el, css) => el.matches(css), selector))
+      await check(page)
+      await page.$eval("#shop", (node, html) => { node.innerHTML = html }, html)
+      await check(page)
+    })
+  }
 }
 
 test("every declared domain has a detail or listing placement case", () => {
