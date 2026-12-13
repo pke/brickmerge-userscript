@@ -18,5 +18,9 @@
     "@types/node": "^20.8.7",
     "@types/supertest": "^2.0.16"
   },
-  "scripts": {}
+  "scripts": {
+    "test:cypress": "cypress run --project .. --browser electron",
+    "test:playwright": "playwright test",
+    "test:e2e": "npm run test:cypress && npm run test:playwright"
+  }
 }

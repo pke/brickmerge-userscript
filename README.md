@@ -46,10 +46,20 @@ MyToys verweist auf OTTO und Digitalo auf die [FAQ von Voelkner](https://www.voe
 
 ## Tests
 
-Nach der Installation der Abhängigkeiten im Projekt und im Verzeichnis `tests` führt `npm run test:all` beide Testläufe aus. Die Tests verwenden lokale Beispieldaten und benötigen keinen Brickmerge-Schlüssel.
+Die Tests verwenden lokale Shopseiten und Preisantworten. Sie benötigen keinen Brickmerge-Schlüssel. Für den ersten Lauf im Projektverzeichnis werden die Testbrowser einmalig installiert.
 
-* `npm test` startet Jest für die API und die Browseranbindung. Die Playwright-Beispiele unter `tests/tests` und `tests/tests-examples` gehören zu einem eigenen Testläufer.
-* `npm run test:node` prüft die Adapter, Setnummern, Preispositionen und den dynamischen Neuaufbau in Chrome. Für die Shopseiten werden reduzierte HTML-Beispiele verwendet. Bei Änderungen der Shops müssen die Selektoren auch am aktuellen Produkt geprüft werden.
+```sh
+yarn install --frozen-lockfile
+yarn --cwd tests install --frozen-lockfile
+yarn --cwd tests playwright install --only-shell chromium firefox webkit
+npm run test:all
+```
+
+* `npm test` startet Jest für die API und die Browseranbindung.
+* `npm run test:node` prüft die Adapter, Setnummern, Preispositionen und den dynamischen Neuaufbau in Chrome.
+* `npm run test:e2e` lädt die Erweiterung über die lokale `manifest.json` in Cypress mit Electron und prüft das Userscript mit Playwright in Chromium, Firefox und WebKit. Die beiden Läufe lassen sich über `npm --prefix tests run test:cypress` und `npm --prefix tests run test:playwright` einzeln starten.
+
+Die nachgebildeten Shopseiten verhindern Ausfälle durch gelöschte Artikel oder Weiterleitungen. Bei Layoutänderungen müssen die Selektoren zusätzlich an aktuellen Produktseiten geprüft werden.
 
 ## Neuen Shop vorschlagen
 

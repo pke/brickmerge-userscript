@@ -2,7 +2,8 @@
   "scripts": {
     "test": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js",
     "test:node": "node --test test/*.test.mjs",
-    "test:all": "npm test && npm run test:node"
+    "test:all": "npm test && npm run test:node && npm run test:e2e",
+    "test:e2e": "npm --prefix tests run test:e2e"
   },
   "dependencies": {
     "cheerio": "1.0.0-rc.12",
