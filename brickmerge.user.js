@@ -365,7 +365,8 @@
     }
     if (!targets[hostname]) {
       if (window.self !== window.top || priceSource !== "website") return;
-      const google = /^www\.google\.(?:de|at|com)$/.test(hostname);
+      const googleHosts = ["www.google.de", "www.google.at", "www.google.com"];
+      const google = googleHosts.includes(hostname);
       if (google && !/\bLEGO\b/i.test(new URLSearchParams(location.search).get("q") || "")) return;
       const catalog = google ? googleListing() : catalogListing(hostname);
       if (catalog) startListing(catalog);
