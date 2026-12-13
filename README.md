@@ -10,14 +10,11 @@ GreaseMonkey UserScript welches den Bestpreis von brickmerge® zu Online Shop LE
 
 oder von https://openuserjs.org/scripts/pke/brickmerge%C2%AE_Prices
 
-## uMatrix oder uBlock (origin)
+## Preisquelle
 
-Wenn ein Script-Blocker wie uMatrix oder uBlock benutzt wird (immer eine gute Idee!), dann muss die Domain `brickmerge-userscript.hypermedia.rocks` dort freigegeben werden, um den Bestpreis anzeigen zu können.
-Diese Regel kann dazu in uMatrix eingefügt werden:
+Das Userscript liest den aktuellen Bestpreis direkt aus der Produktseite auf `www.brickmerge.de`. Für LEGO 10358 öffnet es beispielsweise [10358-1](https://www.brickmerge.de/10358-1). Liegt kein lesbarer Preis vor, führt der Link im Shop direkt zum Set. Smyths-Angebote sind bereits im Preisvergleich von brickmerge enthalten.
 
-```
-* brickmerge-userscript.hypermedia.rocks xhr allow
-```
+In `brickmerge.user.js` wählt `const priceSource = "website"` die Webseite aus. Mit `"api"` verwendet das Script stattdessen den Server unter `brickmerge-userscript.hypermedia.rocks`. Der API-Schlüssel bleibt auf dem Server. Bei einem Script-Blocker muss die Domain der gewählten Preisquelle für XHR freigegeben sein.
 
 ## Unterstützte Online Shops
 
@@ -27,8 +24,7 @@ Diese Regel kann dazu in uMatrix eingefügt werden:
 * ![amazon.de Logo](https://www.google.com/s2/favicons?sz=16&domain=amazon.de) [amazon.de](https://amazon.de)
 * ![amazon.es Logo](https://www.google.com/s2/favicons?sz=16&domain=amazon.es) [amazon.es](https://amazon.es)
 * ![amazon.fr Logo](https://www.google.com/s2/favicons?sz=16&domain=amazon.fr) [amazon.fr](https://amazon.fr)
-* ![bol.de Logo](https://www.google.com/s2/favicons?sz=16&domain=bol.de) [bol.de](https://bol.de)
-* ![digitalo.de Logo](https://www.google.com/s2/favicons?sz=16&domain=digitalo.de) digitalo.de
+* ![bol.de Logo](https://www.google.com/s2/favicons?sz=16&domain=bol.de) [bol.de](https://bol.de) → [buecher.de](https://www.buecher.de)
 * ![ebay.de Logo](https://www.google.com/s2/favicons?sz=16&domain=ebay.de) ebay.de
 * ![galeria.de Logo](https://www.google.com/s2/favicons?sz=16&domain=galeria.de) galeria.de
 * ![jb-spielwaren.de Logo](https://www.google.com/s2/favicons?sz=16&domain=jb-spielwaren.de) jb-spielwaren.de
@@ -36,16 +32,17 @@ Diese Regel kann dazu in uMatrix eingefügt werden:
 * ![lego.com Logo](https://www.google.com/s2/favicons?sz=16&domain=lego.com) lego.com
 * ![mediamarkt.de Logo](https://www.google.com/s2/favicons?sz=16&domain=mediamarkt.de) mediamarkt.de
 * ![mueller.de Logo](https://www.google.com/s2/favicons?sz=16&domain=mueller.de) mueller.de
-* ![mytoys.de Logo](https://www.google.com/s2/favicons?sz=16&domain=mytoys.de) mytoys.de
 * ![otto.de Logo](https://www.google.com/s2/favicons?sz=16&domain=otto.de) otto.de
 * ![proshop.de Logo](https://www.google.com/s2/favicons?sz=16&domain=proshop.de) proshop.de
 * ![saturn.de Logo](https://www.google.com/s2/favicons?sz=16&domain=saturn.de) saturn.de
-* ![shopdisney.de Logo](https://www.google.com/s2/favicons?sz=16&domain=shopdisney.de) shopdisney.de
-* ![smythstoys.de Logo](https://www.google.com/s2/favicons?sz=16&domain=smythstoys.de) smythstoys.de
+* ![shopdisney.de Logo](https://www.google.com/s2/favicons?sz=16&domain=shopdisney.de) shopdisney.de → [disneystore.de](https://www.disneystore.de)
+* ![smythstoys.de Logo](https://www.google.com/s2/favicons?sz=16&domain=smythstoys.de) [smythstoys.com](https://www.smythstoys.com/de/de-de/)
 * ![steinehelden.de Logo](https://www.google.com/s2/favicons?sz=16&domain=steinehelden.de) steinehelden.de
 * ![thalia.de Logo](https://www.google.com/s2/favicons?sz=16&domain=thalia.de) thalia.de
 * ![www.toymi.eu](https://www.google.com/s2/favicons?sz=16&domain=www.toymi.eu) www.toymi.eu
 * ![toys-for-fun.com Logo](https://www.google.com/s2/favicons?sz=16&domain=toys-for-fun.com) toys-for-fun.com
+
+MyToys verweist auf OTTO und Digitalo auf die [FAQ von Voelkner](https://www.voelkner.de/digitalo-FAQ.html). Die früheren Detailseiten dieser beiden Shops sind nicht mehr verfügbar.
 
 ## Neuen Shop vorschlagen
 
@@ -81,10 +78,6 @@ Oder selber einen PR erstellen ;)
 ### MediaMarkt
 
 ![MediaMarkt](https://github.com/pke/brickmerge-userscript/blob/master/images/www.mediamarkt.de.png?raw=true)
-
-### MyToys
-
-![mytoys.de](https://github.com/pke/brickmerge-userscript/blob/master/images/mytoys.png?raw=true)
 
 ### Saturn
 
