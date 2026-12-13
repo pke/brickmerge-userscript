@@ -1,8 +1,7 @@
 {
   "dependencies": {
     "cheerio": "1.0.0-rc.12",
-    "semver": "^7.5.4",
-    "user-agents": "1.1.11"
+    "semver": "^7.5.4"
   },
   "devDependencies": {
     "@cliqz/adblocker-puppeteer": "1.26.12",
