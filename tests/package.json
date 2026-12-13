@@ -13,7 +13,7 @@
   "devDependencies": {
     "@babel/preset-env": "^7.23.2",
     "@babel/preset-typescript": "^7.23.2",
-    "@playwright/test": "^1.39.0",
+    "@playwright/test": "1.66.0",
     "@types/jest": "^29.5.6",
     "@types/node": "^20.8.7",
     "@types/supertest": "^2.0.16"
