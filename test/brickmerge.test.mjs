@@ -34,18 +34,20 @@ async function lookup(t, responseText, { api = false, status = 200, number = "10
     : req.abort())
   await page.goto(smyths ? "https://www.smythstoys.com/de/de-de/spielzeug/lego/test" : "https://www.amazon.de/dp/TEST")
   await page.evaluate(() => {
+    window.GM_info = { script: { version: "1.28.1" } }
     window.urls = []
     window.GM_xmlhttpRequest = options => {
       window.urls.push(options.url)
+      window.headers = options.headers
       window.respond = options.onload
     }
   })
-  const code = api ? script.replace('const priceSource = "website"', 'const priceSource = "api"') : script
+  const code = api ? script : script.replace('const detailPriceSource = "api"', 'const detailPriceSource = "website"')
   await page.addScriptTag({ content: code })
   await page.evaluate((status, responseText) => window.respond({ status, responseText }), status, responseText)
   return page.evaluate(() => {
     const boxes = document.querySelectorAll(".brickmerge-price")
-    return { urls: window.urls, count: boxes.length, text: boxes[0]?.innerText, href: boxes[0]?.querySelector("a")?.href }
+    return { urls: window.urls, headers: window.headers, count: boxes.length, text: boxes[0]?.innerText, href: boxes[0]?.querySelector("a")?.href }
   })
 }
 
@@ -85,10 +87,11 @@ for (const [name, body, status] of [
   })
 }
 
-test("API mode displays the server's self link and sends no token", async t => {
+test("the default API request identifies the userscript version and sends no token", async t => {
   const links = [{ rel: ["self"], title: "99,99 €", href: url }]
   const result = await lookup(t, JSON.stringify({ title: "Bestpreis", links }), { api: true })
   assert.deepEqual(result.urls, ["https://brickmerge-userscript.hypermedia.rocks/lowest/10358-1"])
+  assert.deepEqual(result.headers, { "User-Agent": "BrickMergeUserScript/1.28.1" })
   assert.match(result.text, /Bestpreis: 99,99\s€/)
   assert.equal(result.href, url)
 })

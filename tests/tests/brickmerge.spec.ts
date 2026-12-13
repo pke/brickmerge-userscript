@@ -2,10 +2,13 @@ import { expect, test, type Page } from "@playwright/test"
 import { resolve } from "node:path"
 
 const userscript = resolve(__dirname, "../../brickmerge.user.js")
-const offerUrl = "https://www.brickmerge.de/10311-1"
-const productUrl = offerUrl + "_lego-botanicals-orchidee"
-const offerHtml = `<link rel="canonical" href="${productUrl}">
-  <meta itemprop="lowPrice" content="33.33"><meta itemprop="priceCurrency" content="EUR">`
+const offerUrl = "https://brickmerge-userscript.hypermedia.rocks/lowest/10311-1"
+const setUrl = "https://www.brickmerge.de/10311-1"
+const productUrl = setUrl + "_lego-botanicals-orchidee"
+const offerJson = JSON.stringify({
+  title: "Bestpreis",
+  links: [{ rel: ["self"], title: "33,33 €", href: productUrl }],
+})
 
 // Exercise the script's fetch fallback in each browser without visiting a live shop.
 async function openProduct(page: Page, url: string, html: string, status = 200) {
@@ -18,8 +21,9 @@ async function openProduct(page: Page, url: string, html: string, status = 200) 
     if (request.resourceType() === "fetch") {
       requests.push(request.url())
       return route.fulfill({
-        status, contentType: "text/html", headers: { "Access-Control-Allow-Origin": "*" },
-        body: status === 200 ? offerHtml : "Service unavailable",
+        status, contentType: status === 200 ? "application/siren+json" : "application/problem+json",
+        headers: { "Access-Control-Allow-Origin": "*" },
+        body: status === 200 ? offerJson : JSON.stringify({ status, title: "Service unavailable" }),
       })
     }
     return route.abort()
@@ -92,6 +96,6 @@ test("a failed price lookup leaves a direct set link instead of a stale price", 
   const box = page.locator(".brickmerge-price")
   await expect(box).toHaveCount(1)
   await expect(box).toHaveText("Bestpreis nicht verfügbar: Set bei brickmerge öffnen")
-  await expect(box.getByRole("link")).toHaveAttribute("href", offerUrl)
+  await expect(box.getByRole("link")).toHaveAttribute("href", setUrl)
   expect(requests).toEqual([offerUrl])
 })

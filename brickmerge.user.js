@@ -54,8 +54,7 @@
     'use strict';
     'use esversion:11';
 
-    // Switch to "api" once the server can query brickmerge again.
-    const priceSource = "website";
+    const detailPriceSource = "api";
 
     // Browser tests can also run the script without a userscript manager.
     const request = typeof GM_xmlhttpRequest === "function" ? GM_xmlhttpRequest :
@@ -180,8 +179,8 @@
       },
       api: {
         url: id => `https://brickmerge-userscript.hypermedia.rocks/lowest/${id}`,
-        headers: typeof GM_info === "undefined" ? {} : {
-          "User-Agent": `${navigator.userAgent} brickmerge/${GM_info.script.version} ${GM_info.scriptHandler}/${GM_info.version}`,
+        headers: typeof GM_info === "undefined" || !GM_info?.script?.version ? {} : {
+          "User-Agent": `BrickMergeUserScript/${GM_info.script.version}`,
         },
         parse(json) {
           const { title, links } = JSON.parse(json);
@@ -251,7 +250,7 @@
       return box;
     }
 
-    const adapter = priceAdapters[priceSource];
+    const adapter = priceAdapters[detailPriceSource];
     let active;
     function fetchPrice(entry) {
       const { id } = entry;

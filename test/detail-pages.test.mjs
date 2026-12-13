@@ -67,7 +67,11 @@ async function open(t, path, markup, title, auto = true) {
     window.requests = []
     window.reply = i => {
       const {url, onload} = window.requests[i]
-      onload({ status: 200, responseText: `<link rel="canonical" href="${url}_lego"><meta itemprop="lowPrice" content="33.33"><meta itemprop="priceCurrency" content="EUR">` })
+      const id = url.split("/").pop()
+      onload({ status: 200, responseText: JSON.stringify({
+        title: "Bestpreis",
+        links: [{ rel: ["self"], title: "33,33 €", href: `https://www.brickmerge.de/${id}_lego` }],
+      }) })
     }
     window.GM_xmlhttpRequest = options => {
       window.requests.push(options)
@@ -86,6 +90,7 @@ async function check(page, id = "10311", count = 1) {
     const rect = boxes[0].getBoundingClientRect()
     return {
       banners: boxes.length, text: boxes[0].innerText, requests: window.requests.length,
+      endpoint: window.requests.at(-1).url,
       visible: rect.width > 0 && rect.height > 0,
       immediatelyBefore: boxes[0].nextElementSibling === price,
       above: rect.bottom <= price.getBoundingClientRect().top + 1,
@@ -93,6 +98,7 @@ async function check(page, id = "10311", count = 1) {
   })
   assert.deepEqual(state, {
     banners: 1, text: "Bestpreis: 33,33 €", requests: count,
+    endpoint: `https://brickmerge-userscript.hypermedia.rocks/lowest/${id}-1`,
     visible: true, immediatelyBefore: true, above: true,
   })
 }

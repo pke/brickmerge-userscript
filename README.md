@@ -12,9 +12,9 @@ oder von https://openuserjs.org/scripts/pke/brickmerge%C2%AE_Prices
 
 ## Preisquelle
 
-Das Userscript liest den aktuellen Bestpreis direkt aus der Produktseite auf `www.brickmerge.de`. Für LEGO 10358 öffnet es beispielsweise [10358-1](https://www.brickmerge.de/10358-1). Liegt kein lesbarer Preis vor, führt der Link im Shop direkt zum Set. Smyths-Angebote sind bereits im Preisvergleich von brickmerge enthalten.
+Auf Produktdetailseiten fragt das Userscript den aktuellen Bestpreis über den Server `brickmerge-userscript.hypermedia.rocks` ab. Der Server ruft die Brickmerge-API mit der Kennung `BrickMergeUserScript/<Version>` auf. Der API-Schlüssel bleibt auf dem Server. Schlägt die Abfrage fehl, führt der Link direkt zum Set, etwa [10358-1](https://www.brickmerge.de/10358-1). Smyths-Angebote sind bereits im Preisvergleich enthalten.
 
-In `brickmerge.user.js` wählt `const priceSource = "website"` die Webseite aus. Mit `"api"` verwendet das Script stattdessen den Server unter `brickmerge-userscript.hypermedia.rocks`. Der API-Schlüssel bleibt auf dem Server. Bei einem Script-Blocker muss die Domain der gewählten Preisquelle für XHR freigegeben sein.
+In `brickmerge.user.js` ist `const detailPriceSource = "api"` voreingestellt. Mit `"website"` liest das Script den Preis direkt aus der Produktseite auf `www.brickmerge.de`. Bei einem Script-Blocker muss die Domain der gewählten Preisquelle für XHR freigegeben sein.
 
 ## Unterstützte Online Shops
 
