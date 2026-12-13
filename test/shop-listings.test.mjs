@@ -3,6 +3,7 @@ import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import puppeteer from "puppeteer"
 import browserOptions from "./browser.cjs"
+import { classified } from "./catalog-cases.mjs"
 
 const script = readFileSync(new URL("../brickmerge.user.js", import.meta.url), "utf8")
 const badge = "[data-bm-listing]"
@@ -28,8 +29,8 @@ async function open(t, path, markup) {
   await page.evaluate(() => {
     window.requests = []
     window.GM_xmlhttpRequest = options => { requests.push(options) }
-    window.reply = () => requests[0].onload({ status: 200, responseText:
-      `<link rel="canonical" href="${requests[0].url}_lego"><meta itemprop="lowPrice" content="15.99">
+    window.reply = (index = 0, amount = "15.99") => requests[index].onload({ status: 200, responseText:
+      `<link rel="canonical" href="${requests[index].url}_lego"><meta itemprop="lowPrice" content="${amount}">
        <meta itemprop="priceCurrency" content="EUR">` })
   })
   await page.addScriptTag({ content: script })
@@ -121,6 +122,24 @@ test("Kleinanzeigen compares only an unambiguous priced offer and labels the new
   await check(page, "42110", "brickmerge neu")
   await page.evaluate(() => document.querySelector("article:last-child").dataset.adid = "987")
   await page.waitForSelector(badge, { hidden: true })
+})
+
+test("Kleinanzeigen reuses a quote for duplicate ads and prices the next set separately", async t => {
+  const page = await open(t, "www.kleinanzeigen.de/s-lego-technic/k0",
+    `<div id="srchrslt-adtable">${classified(101, 42110)}${classified(102, 42110)}${classified(103, 42126)}</div>`)
+  // Focus the first card so the pointer position cannot change request order.
+  await page.focus("article a")
+  await page.waitForFunction(() => requests.length === 1)
+  await page.evaluate(() => reply(0, "11.99"))
+  await page.waitForFunction(() => requests.length === 2, { timeout: 10000 })
+  await page.evaluate(() => reply(1, "22.99"))
+  await page.waitForFunction(() => document.querySelectorAll("[data-bm-listing]").length === 3)
+  assert.deepEqual(await page.evaluate(() => requests.map(r => r.url)), [
+    "https://www.brickmerge.de/42110-1", "https://www.brickmerge.de/42126-1",
+  ])
+  assert.deepEqual(await page.$$eval(badge, els => els.map(el => el.textContent)), [
+    "brickmerge neu 11,99 €", "brickmerge neu 11,99 €", "brickmerge neu 22,99 €",
+  ])
 })
 
 for (const path of ["suche/lego/", "spielzeug/bausaetze/bausteine/?marke=lego&s=sets"]) {

@@ -1,4 +1,8 @@
 export const product = "LEGO® Technic 42172 McLaren P1"
+export const classified = (id, set, price = "65 € VB", name = "") => `<article data-adid="${id}">
+  <h3><a href="/s-anzeige/lego-${set}/${id}-23-1">LEGO Technic ${set} ${name}</a></h3>
+  <p class="text-secondary">${price}</p></article>`
+
 export const jtl = `<div class="productbox"><div class="productbox-title"><a href="/lego-42172-p1">${product}</a></div>
   <div class="productbox-price">329,99 € *</div></div>`
 export const offers = `<a class="_product-card-content_xyz" href="/offers/lego-42172-p1-4857AB/"><span class="_product-card-title_xyz">${product}</span>
