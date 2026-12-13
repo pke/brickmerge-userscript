@@ -5,6 +5,12 @@ import puppeteer from "puppeteer"
 import browserOptions from "./browser.cjs"
 
 const script = readFileSync(new URL("../brickmerge.user.js", import.meta.url), "utf8")
+test("the OpenUserJS header grants network access without requesting GM_info", () => {
+  const grants = [...script.matchAll(/^\/\/ @grant\s+(\S+)/gm)].map(match => match[1])
+  assert.ok(grants.includes("GM_xmlhttpRequest"))
+  assert.ok(!grants.includes("GM_info"))
+})
+
 const url = "https://www.brickmerge.de/10358-1_lego-advanced-models-transformers-soundwave"
 const html = `<link rel="canonical" href="${url}">
   <meta itemprop="mpn" content="10358">

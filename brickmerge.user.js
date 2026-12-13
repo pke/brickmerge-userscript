@@ -46,7 +46,6 @@
 // @downloadURL    https://raw.githubusercontent.com/pke/brickmerge-userscript/master/brickmerge.user.js
 // @run-at         document-end
 // @grant          GM_xmlhttpRequest
-// @grant          GM_info
 // @connect        www.brickmerge.de
 // @connect        brickmerge-userscript.hypermedia.rocks
 // ==/UserScript==
