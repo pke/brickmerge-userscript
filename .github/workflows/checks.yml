@@ -19,8 +19,12 @@ jobs:
           node-version: "lts/*"
           package-manager-cache: false
       - name: Install test dependencies
-        run: yarn install --frozen-lockfile --ignore-scripts --non-interactive
-      - name: Check documentation, URL coverage and price placements
+        run: |
+          yarn install --frozen-lockfile --ignore-scripts --non-interactive
+          yarn --cwd tests install --frozen-lockfile --ignore-scripts --non-interactive
+      - name: Check API, browser integration, documentation and shop coverage
         env:
           PUPPETEER_EXECUTABLE_PATH: /usr/bin/google-chrome
-        run: npm run test:node
+        run: |
+          npm test
+          npm run test:node
