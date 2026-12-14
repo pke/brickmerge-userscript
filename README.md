@@ -140,7 +140,7 @@ yarn --cwd tests playwright install --only-shell chromium firefox webkit
 npm run test:all
 ```
 
-* `npm test` startet Jest für die API und die Browseranbindung.
+* `npm test` prüft die HTTP-API und die Browseranbindung mit dem Testläufer von Node.js.
 * `npm run test:node` prüft die Adapter, Setnummern, Preispositionen, Suchergebnisse, Produktlisten, das JB-Suchfenster sowie den dynamischen Neuaufbau in Chrome.
 * `npm run test:e2e` lädt die Erweiterung über die lokale `manifest.json` in Cypress mit Electron und prüft das Userscript mit Playwright in Chromium, Firefox und WebKit. Die beiden Läufe lassen sich über `npm --prefix tests run test:cypress` und `npm --prefix tests run test:playwright` einzeln starten.
 
