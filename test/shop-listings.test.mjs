@@ -2,6 +2,7 @@ import { after, before, test } from "node:test"
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import puppeteer from "puppeteer"
+import { installQuoteFixture } from "./listing-quote.mjs"
 import browserOptions from "./browser.cjs"
 import { classified } from "./catalog-cases.mjs"
 
@@ -26,12 +27,11 @@ async function open(t, path, markup) {
     ? req.respond({ contentType: "text/html; charset=utf-8", body })
     : req.abort())
   await page.goto(url)
+  await page.evaluate(installQuoteFixture)
   await page.evaluate(() => {
     window.requests = []
     window.GM_xmlhttpRequest = options => { requests.push(options) }
-    window.reply = (index = 0, amount = "15.99") => requests[index].onload({ status: 200, responseText:
-      `<link rel="canonical" href="${requests[index].url}_lego"><meta itemprop="lowPrice" content="${amount}">
-       <meta itemprop="priceCurrency" content="EUR">` })
+    window.reply = (index = 0, amount = "15.99") => requests[index].onload({ status: 200, responseText: quote(requests[index].url, amount) })
   })
   await page.addScriptTag({ content: script })
   return page
@@ -40,7 +40,7 @@ async function open(t, path, markup) {
 async function check(page, id, label = "brickmerge", count = 1, inLink = false) {
   await page.waitForFunction(() => requests.length)
   assert.deepEqual(await page.evaluate(() => requests.map(r => [r.url, r.anonymous])),
-    [["https://www.brickmerge.de/" + id + "-1", true]])
+    [["https://brickmerge-userscript.hypermedia.rocks/lowest/" + id + "-1", true]])
   await page.evaluate(() => reply())
   await page.waitForSelector(badge)
   assert.deepEqual(await page.$$eval(badge, els => els.map(el =>
@@ -135,7 +135,7 @@ test("Kleinanzeigen reuses a quote for duplicate ads and prices the next set sep
   await page.evaluate(() => reply(1, "22.99"))
   await page.waitForFunction(() => document.querySelectorAll("[data-bm-listing]").length === 3)
   assert.deepEqual(await page.evaluate(() => requests.map(r => r.url)), [
-    "https://www.brickmerge.de/42110-1", "https://www.brickmerge.de/42126-1",
+    "https://brickmerge-userscript.hypermedia.rocks/lowest/42110-1", "https://brickmerge-userscript.hypermedia.rocks/lowest/42126-1",
   ])
   assert.deepEqual(await page.$$eval(badge, els => els.map(el => el.textContent)), [
     "brickmerge neu 11,99 €", "brickmerge neu 11,99 €", "brickmerge neu 22,99 €",

@@ -2,6 +2,7 @@ import { after, before, test } from "node:test"
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import puppeteer from "puppeteer"
+import { installQuoteFixture } from "./listing-quote.mjs"
 import browserOptions from "./browser.cjs"
 
 const script = readFileSync(new URL("../brickmerge.user.js", import.meta.url), "utf8")
@@ -15,7 +16,7 @@ let browser
 before(async () => { browser = await puppeteer.launch(await browserOptions(puppeteer)) })
 after(async () => { await browser?.close() })
 
-async function open(t, markup, path = "/listing.xhtml?q=lego+auto", gm) {
+async function open(t, markup, path = "/listing.xhtml?q=lego+auto", gm, source = script) {
   const page = await browser.newPage()
   t.after(() => !page.isClosed() && page.close())
   const url = "https://www.alternate.de" + path
@@ -28,6 +29,7 @@ async function open(t, markup, path = "/listing.xhtml?q=lego+auto", gm) {
     ? req.respond({ contentType: "text/html; charset=utf-8", body })
     : req.abort())
   await page.goto(url)
+  await page.evaluate(installQuoteFixture)
   await page.evaluate(() => {
     window.grid = document.querySelector(".grid-container")
     window.requests = []
@@ -36,9 +38,7 @@ async function open(t, markup, path = "/listing.xhtml?q=lego+auto", gm) {
       return { abort: () => { options.aborted = true; options.onabort() } }
     }
     window.reply = (index, status = 200, responseHeaders = "", url = requests[index].url, amount = "43.55") =>
-      requests[index].onload({ status, responseHeaders, responseText:
-        `<link rel="canonical" href="${url}_lego"><meta itemprop="lowPrice" content="${amount}">
-        <meta itemprop="priceCurrency" content="EUR">` })
+      requests[index].onload({ status, responseHeaders, responseText: quote(url, amount) })
 
     // Keep real layout and DOM observers. Advance only the userscript's timers.
     const timers = new Map()
@@ -67,7 +67,7 @@ async function open(t, markup, path = "/listing.xhtml?q=lego+auto", gm) {
     }
   })
   if (gm) await gm.attach(page)
-  await page.addScriptTag({ content: script })
+  await page.addScriptTag({ content: source })
   return page
 }
 
@@ -88,7 +88,7 @@ test("only unambiguous Alternate sets qualify, including the mosaic's joined tit
     requests[0].method, requests[0].anonymous, requests[0].url,
     document.querySelectorAll("a a, .brickmerge-price").length,
     document.querySelector("[data-bm-listing]").textContent
-  ]), ["GET", true, "https://www.brickmerge.de/10358-2", 0, "brickmerge 43,55 €"])
+  ]), ["GET", true, "https://brickmerge-userscript.hypermedia.rocks/lowest/10358-2", 0, "brickmerge 43,55 €"])
 })
 
 test("skips offscreen and briefly visible prices, then loads after scrolling stops", async t => {
@@ -134,7 +134,7 @@ test("late results cannot overwrite a recycled card, and new cards respect the d
     link.querySelector(".product-name").firstChild.data = "LEGO 77242"
     reply(0)
   })
-  assert.deepEqual(await tick(page, 4999), ["42229-1"])
+  assert.deepEqual(await tick(page, 499), ["42229-1"])
   assert.deepEqual(await labels(page), [])
   assert.deepEqual(await tick(page, 1), ["42229-1", "77242-1"])
   await page.evaluate(() => reply(1))
@@ -156,6 +156,14 @@ test("a hidden tab waits for fresh dwell time and prioritizes the focused card",
   })
   assert.deepEqual(await tick(page, 299), [])
   assert.deepEqual(await tick(page, 1), ["77242-1"])
+})
+
+test("an unavailable proxy pauses the queue for at least one minute", async t => {
+  const page = await open(t, first + second)
+  await tick(page, 300)
+  await page.evaluate(() => reply(0, 502))
+  assert.deepEqual(await tick(page, 59999), ["42229-1"])
+  assert.deepEqual(await tick(page, 1), ["42229-1", "77242-1"])
 })
 
 test("a throttled request pauses the queue for Retry-After, a challenge stops it", async t => {
@@ -180,15 +188,52 @@ test("times out an unresponsive request, ignores its late success and skips miss
   assert.deepEqual(await labels(page), [])
 })
 
-test("limits the entire document to six starts per rolling minute", async t => {
-  const page = await open(t, Array.from({ length: 7 }, (_, i) => card(42220 + i)).join(""))
+const cards = count => '<style>.grid-container{display:grid;grid-template-columns:repeat(3,1fr)}</style>' +
+  Array.from({ length: count }, (_, i) => card(42220 + i)).join("")
+
+test("eight visible prices take 7.8 seconds at 500 ms per response, without overlapping requests", async t => {
+  const page = await open(t, cards(8))
   await tick(page, 300)
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 8; i++) {
+    assert.equal((await tick(page, 500)).length, i + 1)
     await page.evaluate(index => reply(index), i)
-    await tick(page, 5000)
+    await tick(page, 0)
+    if (i < 7) await tick(page, 500)
   }
-  assert.equal((await tick(page, 29999)).length, 6)
-  assert.equal((await tick(page, 1)).length, 7)
+  assert.equal((await labels(page)).length, 8)
+  assert.equal(await page.evaluate(() => performance.now()), 7800)
+})
+
+test("manual website mode retains the five-second pause after each product page", async t => {
+  const source = script.replace('const listingPriceSource = "api"', 'const listingPriceSource = "website"')
+  const page = await open(t, first + second, undefined, undefined, source)
+  await tick(page, 300)
+  assert.equal(await page.evaluate(() => requests[0].url), "https://www.brickmerge.de/42229-1")
+  await page.evaluate(() => requests[0].onload({ status: 200, responseText:
+    `<link rel="canonical" href="${requests[0].url}_lego"><meta itemprop="lowPrice" content="12.34">
+     <meta itemprop="priceCurrency" content="EUR">` }))
+  assert.deepEqual(await tick(page, 4999), ["42229-1"])
+  assert.deepEqual(await labels(page), ["42229-1"])
+  assert.deepEqual(await tick(page, 1), ["42229-1", "77242-1"])
+})
+
+test("a non-EUR API price must never appear as a comparison", async t => {
+  const page = await open(t, first)
+  await tick(page, 300)
+  await page.evaluate(() => reply(0, 200, "", undefined, "40,00 USD"))
+  await tick(page, 0)
+  assert.deepEqual(await labels(page), [])
+})
+
+test("limits the entire document to twenty API starts per rolling minute", async t => {
+  const page = await open(t, cards(21))
+  await tick(page, 300)
+  for (let i = 0; i < 20; i++) {
+    await page.evaluate(index => reply(index), i)
+    await tick(page, 500)
+  }
+  assert.equal((await tick(page, 49999)).length, 20)
+  assert.equal((await tick(page, 1)).length, 21)
 })
 
 test("follows a replaced results area and ignores a wrong product even with status 200", async t => {
@@ -210,7 +255,7 @@ test("a missing price affects just that set and repeated cards share the negativ
   const page = await open(t, first + second)
   await tick(page, 300)
   await page.evaluate(() => {
-    requests[0].onload({ status: 200, responseText: `<link rel="canonical" href="${requests[0].url}_lego">` })
+    reply(0, 200, "", undefined, "unbekannt")
     grid.prepend(grid.firstElementChild.cloneNode(true))
   })
   assert.deepEqual(await tick(page, 5000), ["42229-1", "77242-1"])
@@ -442,7 +487,7 @@ test("a second tab cannot start another set before the global spacing after a re
   await advance(0)
   await pages[1].evaluate(html => { grid.innerHTML = html }, second)
   await tick(pages[1], 0)
-  assert.deepEqual(await advance(4999), [1, 0])
+  assert.deepEqual(await advance(499), [1, 0])
   assert.deepEqual(await advance(1), [1, 1])
 })
 
@@ -469,19 +514,19 @@ test("a negative result is shared across tabs without copying a price or a produ
 })
 
 test("the rolling minute follows a user across tabs even after closing the first tab", async t => {
-  const items = Array.from({ length: 6 }, (_, i) => card(42220 + i)).join("")
+  const items = cards(20)
   const { pages, advance, gm } = await pair(t, items, "")
   await advance(300)
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 20; i++) {
     await pages[0].evaluate(i => reply(i), i)
     await advance(0)
-    await advance(5000)
+    await advance(500)
   }
   await pages.shift().close()
   gm.tabs.delete(1)
   await pages[0].evaluate(html => { grid.innerHTML = html }, second)
   await tick(pages[0], 0)
-  assert.deepEqual(await advance(29999), [0])
+  assert.deepEqual(await advance(49999), [0])
   assert.deepEqual(await advance(1), [1])
 })
 
@@ -498,10 +543,11 @@ test("a cached set further down the visible list does not wait behind an uncache
 })
 
 test("a newly visible card reuses another tab’s price during a rate pause", async t => {
-  const { pages, advance } = await pair(t, first, "")
+  const { pages, advance, gm } = await pair(t, first, "")
   await advance(300)
   await pages[0].evaluate(() => reply(0))
   await advance(0)
+  gm.storage.get("brickmerge.listing.rate").next += 5000
   await pages[1].evaluate(html => { grid.innerHTML = html }, second)
   await tick(pages[1], 0)
   await advance(300)

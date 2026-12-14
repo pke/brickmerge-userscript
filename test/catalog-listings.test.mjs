@@ -3,6 +3,7 @@ import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import puppeteer from "puppeteer"
 import { catalogCases, googlePaths, product, jtl, offers, shopify, googleOffer } from "./catalog-cases.mjs"
+import { installQuoteFixture } from "./listing-quote.mjs"
 import browserOptions from "./browser.cjs"
 
 const script = readFileSync(new URL("../brickmerge.user.js", import.meta.url), "utf8")
@@ -22,6 +23,7 @@ async function open(t, path, markup, detail = "") {
   await page.setRequestInterception(true)
   page.on("request", r => r.isNavigationRequest() ? r.respond({contentType:"text/html", body:html}) : r.abort())
   await page.goto(url)
+  await page.evaluate(installQuoteFixture)
   await page.evaluate(detail => {
     window.lookups = []
     window.reads = []
@@ -31,8 +33,7 @@ async function open(t, path, markup, detail = "") {
     }
     window.GM_xmlhttpRequest = options => {
       lookups.push([options.method, options.url, options.anonymous])
-      options.onload({status:200, responseText:
-        `<link rel="canonical" href="${options.url}_lego"><meta itemprop="lowPrice" content="299.99"><meta itemprop="priceCurrency" content="EUR">`})
+      options.onload({status:200, responseText: quote(options.url, "299.99")})
     }
   },detail)
   await page.addScriptTag({ content:script })
@@ -42,7 +43,7 @@ async function open(t, path, markup, detail = "") {
 async function check(page, count=1) {
   await page.waitForFunction(count => document.querySelectorAll("[data-bm-listing]").length >= count,
     {timeout:2200},count)
-  assert.deepEqual(await page.evaluate(() => lookups), [["GET","https://www.brickmerge.de/42172-1",true]])
+  assert.deepEqual(await page.evaluate(() => lookups), [["GET","https://brickmerge-userscript.hypermedia.rocks/lowest/42172-1",true]])
   assert.equal(await page.$$eval(badge, els=>els.length), count)
   assert.equal(await page.$(".brickmerge-price"), null)
 }
@@ -122,7 +123,7 @@ test("Older sets require corroboration and merchant, year and piece numbers stay
     tile("LEGO® Technic mit Zubehör für 42172", "lego-42172-zubehor"))
   await page.waitForSelector(badge, { timeout: 1800 })
   assert.deepEqual(await page.$$eval(badge, els => els.map(e => e.dataset.bmListing)), ["7738-1"])
-  assert.deepEqual(await page.evaluate(() => lookups), [["GET","https://www.brickmerge.de/7738-1",true]])
+  assert.deepEqual(await page.evaluate(() => lookups), [["GET","https://brickmerge-userscript.hypermedia.rocks/lowest/7738-1",true]])
 })
 
 test("The visible WooCommerce sale price wins over a crossed out RRP even with aria-hidden", async t => {

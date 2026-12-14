@@ -193,7 +193,7 @@
     'use esversion:11';
 
     const detailPriceSource = "api";
-    const priceSource = "website";
+    const listingPriceSource = "api";
 
     // Browser tests can also run the script without a userscript manager.
     const request = typeof GM_xmlhttpRequest === "function" ? GM_xmlhttpRequest :
@@ -291,6 +291,12 @@
 
     const websiteUrl = id => `https://www.brickmerge.de/${id}`;
 
+    function checkProduct(url, id) {
+      if (url.origin !== "https://www.brickmerge.de" || url.pathname.split("_")[0] !== "/" + id) {
+        throw new Error("Unexpected brickmerge product page");
+      }
+    }
+
     class MissingPrice extends Error {}
 
     const priceAdapters = {
@@ -301,9 +307,7 @@
           const canonical = page.querySelector('link[rel="canonical"]')?.getAttribute("href");
           if (!canonical) throw new Error("Missing brickmerge product URL");
           const url = new URL(canonical, websiteUrl(id));
-          if (url.origin !== "https://www.brickmerge.de" || url.pathname.split("_")[0] !== "/" + id) {
-            throw new Error("Unexpected brickmerge product page");
-          }
+          checkProduct(url, id);
 
           const price = Number(page.querySelector('meta[itemprop="lowPrice"]')?.content);
           const currency = page.querySelector('meta[itemprop="priceCurrency"]')?.content;
@@ -339,10 +343,11 @@
       },
     };
 
+    const listingAdapter = priceAdapters[listingPriceSource];
     const { hostname } = location;
     if (hostname === "www.alternate.de" &&
         /^\/(?:listing\.xhtml|(?:Klemmbausteine\/)?Spielzeug\/LEGO[^/]*)\/?$/.test(location.pathname)) {
-      if (priceSource === "website") startListing({
+      startListing({
         rootSelector: "main#content", headerSelector: "#header_container",
         cardSelector: "a.productBox", itemSelector: "#listing .grid-container > a.productBox",
         titleSelector: ".product-name", priceSelector: "span.price", attributes: ["href"],
@@ -352,7 +357,7 @@
     }
     if (targets[hostname] === amazon && /^\/s(?:\/|$)/.test(location.pathname)) {
       const cardSelector = '[data-component-type="s-search-result"]';
-      if (priceSource === "website") startListing({
+      startListing({
         rootSelector: "#search", cardSelector, itemSelector: "#search " + cardSelector,
         titleSelector: "h2",
         priceSelector: ':is([data-cy="price-recipe"], .s-price-instructions-style) ' +
@@ -364,7 +369,7 @@
       return;
     }
     if (!targets[hostname]) {
-      if (window.self !== window.top || priceSource !== "website") return;
+      if (window.self !== window.top) return;
       const googleHosts = ["www.google.de", "www.google.at", "www.google.com"];
       const google = googleHosts.includes(hostname);
       if (google && !/\bLEGO\b/i.test(new URLSearchParams(location.search).get("q") || "")) return;
@@ -388,7 +393,7 @@
 
     const listing = shopListing(location.pathname);
     if (listing) {
-      if (priceSource === "website") startListing({
+      startListing({
         ...listing,
         setId(card, price) {
           const title = card.querySelector(listing.titleSelector);
@@ -534,7 +539,7 @@
           (legoShop && !location.pathname.startsWith("/de-de/product/"))) {
         active?.box.remove();
         active = undefined;
-        if (!listingStarted && priceSource === "website" && listPath.test(location.pathname)) {
+        if (!listingStarted && listPath.test(location.pathname)) {
           listingStarted = true;
           if (legoShop) startLegoListing();
           else startMediaListing();
@@ -1205,12 +1210,13 @@
           handle?.abort?.();
         }, 15000);
         const options = {
-          method: "GET", url: websiteUrl(id), anonymous: true, nocache: true, timeout: 15000,
+          method: "GET", url: listingAdapter.url(id), headers: listingAdapter.headers,
+          anonymous: true, nocache: true, timeout: 15000,
           onabort: failed, onerror: failed, ontimeout: failed,
           onload({ status, responseText, responseHeaders = "" }) {
             if (finished) return;
             if (status === 401 || status === 403) return finish({ stop: true });
-            if (status === 429 || status === 503) {
+            if (status === 429 || status === 502 || status === 503) {
               const retry = /^retry-after:[ \t]*([^\r\n]+)/im.exec(responseHeaders)?.[1].trim();
               const delay = /^\d+$/.test(retry) ? Number(retry) * 1000 : Date.parse(retry) - Date.now();
               return finish({ pause: Math.max(60000, delay || 0) });
@@ -1218,7 +1224,11 @@
             if (status === 404 || status === 410) return finish({ missing: true });
             if (status !== 200) return failed();
             try {
-              finish({ price: priceAdapters.website.parse(responseText, id).price });
+              const { price, href } = listingAdapter.parse(responseText, id);
+              if (listingPriceSource === "api") checkProduct(new URL(href), id);
+              if (price === "unbekannt") return finish({ missing: true });
+              if (!euroCents(price)) return failed();
+              finish({ price });
             } catch (error) {
               // No offer is specific to one set. Stop on challenges or unexpected pages.
               finish(error instanceof MissingPrice ? { missing: true } : { stop: true });
@@ -1243,6 +1253,9 @@
       let nextProduct = 0;
       const dwell = 300;
       const minute = 60000;
+      const { spacing, maxStarts } = listingPriceSource === "api"
+        ? { spacing: 500, maxStarts: 20 }
+        : { spacing: 5000, maxStarts: 6 };
       let timer, observer, headerHeight, busy = false, stopped = false, nextStart = 0;
 
       const css = document.createElement("style");
@@ -1419,12 +1432,12 @@
           const rate = await GM.getValue(rateKey, { starts: [], next: 0 });
           const now = Date.now();
           const recent = rate.starts.filter(at => at > now - minute);
-          const due = Math.max(rate.next, recent.length >= 6 ? recent[0] + minute : 0);
+          const due = Math.max(rate.next, recent.length >= maxStarts ? recent[0] + minute : 0);
           if (due > now) return retryIn(due - now);
           if (!stillWanted(id) || now >= until) return;
 
           recent.push(now);
-          await GM.setValue(rateKey, { starts: recent, next: now + 5000 });
+          await GM.setValue(rateKey, { starts: recent, next: now + spacing });
           if (!stillWanted(id) || Date.now() >= until) return;
           const result = await requestListingPrice(id);
           const at = Date.now();
@@ -1432,7 +1445,7 @@
           finish(id, result, at);
           const entry = fresh(id);
           if (entry) tab.bmQuotes = [...tab.bmQuotes.slice(-63), { id, ...entry }];
-          const pause = result.stop ? minute : Math.max(5000, result.pause || 0);
+          const pause = result.stop ? minute : Math.max(spacing, result.pause || 0);
           await GM.setValue(rateKey, { starts: recent, next: at + pause });
         } finally {
           delete tab.bmLock;
@@ -1449,7 +1462,7 @@
           else {
             starts.push(performance.now());
             const result = await requestListingPrice(id);
-            retryIn(Math.max(5000, result.pause || 0));
+            retryIn(Math.max(spacing, result.pause || 0));
             finish(id, result, Date.now());
           }
         } catch {
@@ -1495,7 +1508,7 @@
         if (document.hidden) return;
         const now = performance.now();
         while (starts.length && starts[0] <= now - minute) starts.shift();
-        const slot = Math.max(nextStart, starts.length >= 6 ? starts[0] + minute : 0);
+        const slot = Math.max(nextStart, starts.length >= maxStarts ? starts[0] + minute : 0);
         let wakeAt = Infinity, chosen, best = -1;
         for (const item of visible) {
           if (!isCurrent(item)) continue;

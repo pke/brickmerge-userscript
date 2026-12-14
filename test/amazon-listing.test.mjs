@@ -2,6 +2,7 @@ import { after, before, test } from "node:test"
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import puppeteer from "puppeteer"
+import { installQuoteFixture } from "./listing-quote.mjs"
 import browserOptions from "./browser.cjs"
 
 const script = readFileSync(new URL("../brickmerge.user.js", import.meta.url), "utf8")
@@ -30,13 +31,12 @@ async function open(t, markup, path = "/s?k=lego+technic", domain = "de") {
     ? req.respond({ contentType: "text/html; charset=utf-8", body })
     : req.abort())
   await page.goto(url)
+  await page.evaluate(installQuoteFixture)
   await page.evaluate(() => {
     window.grid = document.querySelector(".s-main-slot")
     window.requests = []
     window.GM_xmlhttpRequest = options => { requests.push(options) }
-    window.reply = () => requests[0].onload({ status: 200, responseText:
-      `<link rel="canonical" href="${requests[0].url}_lego"><meta itemprop="lowPrice" content="43.55">
-       <meta itemprop="priceCurrency" content="EUR">` })
+    window.reply = () => requests[0].onload({ status: 200, responseText: quote(requests[0].url, "43.55") })
   })
   await page.addScriptTag({ content: script })
   return page
@@ -45,7 +45,7 @@ async function open(t, markup, path = "/s?k=lego+technic", domain = "de") {
 async function requested(page, id) {
   await page.waitForFunction(() => requests.length, { timeout: 3500 })
   assert.deepEqual(await page.evaluate(() => requests.map(r => [r.url, r.anonymous])),
-    [["https://www.brickmerge.de/" + id, true]])
+    [["https://brickmerge-userscript.hypermedia.rocks/lowest/" + id, true]])
 }
 
 test("Amazon.de search paths are enabled and identical sets share the comparison outside the price link", async t => {

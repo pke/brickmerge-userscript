@@ -2,6 +2,7 @@ import { after, before, test } from "node:test"
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import puppeteer from "puppeteer"
+import { installQuoteFixture } from "./listing-quote.mjs"
 import browserOptions from "./browser.cjs"
 
 const script = readFileSync(new URL("../brickmerge.user.js", import.meta.url), "utf8")
@@ -37,13 +38,12 @@ async function open(t, host, path, markup) {
     ? req.respond({ contentType: "text/html; charset=utf-8", body })
     : req.abort())
   await page.goto(url)
+  await page.evaluate(installQuoteFixture)
   await page.evaluate(() => {
     window.main = document.querySelector("main")
     window.requests = []
     window.GM_xmlhttpRequest = options => { requests.push(options) }
-    window.reply = (index = 0) => requests[index].onload({ status: 200, responseText:
-      `<link rel="canonical" href="${requests[index].url}_lego"><meta itemprop="lowPrice" content="15.99">
-       <meta itemprop="priceCurrency" content="EUR">` })
+    window.reply = (index = 0) => requests[index].onload({ status: 200, responseText: quote(requests[index].url, "15.99") })
   })
   await page.addScriptTag({ content: script })
   return page
@@ -52,7 +52,7 @@ async function open(t, host, path, markup) {
 async function requested(page, id) {
   await page.waitForFunction(() => requests.length, { timeout: 3500 })
   assert.deepEqual(await page.evaluate(() => requests.map(r => [r.url, r.anonymous])),
-    [["https://www.brickmerge.de/" + id, true]])
+    [["https://brickmerge-userscript.hypermedia.rocks/lowest/" + id, true]])
 }
 
 for (const host of ["mediamarkt", "saturn"]) {

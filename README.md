@@ -12,9 +12,9 @@ oder von https://openuserjs.org/scripts/pke/brickmerge%C2%AE_Prices
 
 ## Preisquelle
 
-Auf Produktdetailseiten fragt das Userscript den aktuellen Bestpreis über den Server `brickmerge-userscript.hypermedia.rocks` ab. Der Server ruft die Brickmerge-API mit der Kennung `BrickMergeUserScript/<Version>` auf. Der API-Schlüssel bleibt auf dem Server. Schlägt die Abfrage fehl, führt der Link direkt zum Set, etwa [10358-1](https://www.brickmerge.de/10358-1). Smyths-Angebote sind bereits im Preisvergleich enthalten.
+Auf Produktseiten und in Listen fragt das Userscript den Bestpreis für jedes Set einzeln über den Server `brickmerge-userscript.hypermedia.rocks` ab. Der Server ruft die Brickmerge-API mit der Kennung `BrickMergeUserScript/<Version>` auf. Der API-Schlüssel bleibt auf dem Server. Schlägt die Abfrage auf einer Produktseite fehl, führt der Link direkt zum Set, etwa [10358-1](https://www.brickmerge.de/10358-1). Smyths-Angebote sind bereits im Preisvergleich enthalten.
 
-In `brickmerge.user.js` ist `const detailPriceSource = "api"` voreingestellt. Mit `"website"` liest das Script den Preis direkt aus der Produktseite auf `www.brickmerge.de`. Bei einem Script-Blocker muss die Domain der gewählten Preisquelle für XHR freigegeben sein.
+In `brickmerge.user.js` verwenden `detailPriceSource` und `listingPriceSource` standardmäßig `"api"`. Die Quellen lassen sich getrennt einstellen. Mit `"website"` liest das Script den Preis direkt aus der Produktseite auf `www.brickmerge.de`. Bei einem Script-Blocker muss die Domain der gewählten Preisquelle für XHR freigegeben sein.
 
 ## Suchergebnisse und Produktlisten
 
@@ -52,7 +52,7 @@ Auf [Google.de](https://www.google.de/search?q=LEGO+42172), Google.at und Google
 
 ### Wie aktuell ist der Preis?
 
-Der Vergleich startet, wenn mindestens die Hälfte des Shoppreises 300 ms lang sichtbar ist. Neue Karten ohne Vergleichspreis haben Vorrang vor Aktualisierungen. Innerhalb beider Gruppen kommen Karten mit Tastaturfokus oder unter dem Mauszeiger zuerst an die Reihe. Beim schnellen Scrollen fallen ausstehende Vergleiche für ausgeblendete Karten weg. Die Listenansicht verwendet die öffentlichen Produktseiten von Brickmerge über die Preisquelle `website`.
+Der Vergleich startet, wenn mindestens die Hälfte des Shoppreises 300 ms lang sichtbar ist. Neue Karten ohne Vergleichspreis haben Vorrang vor Aktualisierungen. Innerhalb beider Gruppen kommen Karten mit Tastaturfokus oder unter dem Mauszeiger zuerst an die Reihe. Beim schnellen Scrollen fallen ausstehende Vergleiche für ausgeblendete Karten weg.
 
 * **30 Sekunden ab dem Abruf** können weitere Karten desselben Sets den Preis übernehmen. Die Frist beginnt dabei nicht von vorn. Auch nachgeladene Karten und andere Shop-Tabs profitieren davon.
 * **Beim erneuten Einblenden** einer Karte oder eines Tabs prüft das Script die Frist. Nach Ablauf der Frist bleibt der bisherige Preis sichtbar, während das Script einen neuen abfragt. Bei einem Netzwerkfehler bleibt der letzte Preis stehen. Bestätigt Brickmerge, dass es kein Angebot mehr gibt, entfernt das Script den Preis.
@@ -61,7 +61,7 @@ Der Vergleich startet, wenn mindestens die Hälfte des Shoppreises 300 ms lang s
 
 ### Mehrere Tabs
 
-Mit Tampermonkey teilen sich die Shoplisten eines Profils eine laufende Abfrage für dasselbe Set. Es läuft höchstens eine Listenabfrage gleichzeitig, mit mindestens fünf Sekunden Pause nach der Antwort und maximal sechs Starts innerhalb von 60 Sekunden. Das gilt auch beim Wechsel zwischen Shops.
+Mit Tampermonkey teilen sich die Shoplisten eines Profils eine laufende Abfrage für dasselbe Set. Es läuft höchstens eine Listenabfrage gleichzeitig. Das Script wartet nach jeder API-Antwort mindestens 500 ms und startet höchstens 20 Abfragen innerhalb von 60 Sekunden. Für die optionale Quelle `website` gelten weiterhin fünf Sekunden Pause und höchstens sechs Starts in 60 Sekunden. Diese Grenzen gelten auch beim Wechsel zwischen Shops.
 
 Das Script benötigt dafür die Tampermonkey-Funktionen `GM.getTab`, `GM.saveTab`, `GM.getTabs`, `GM.getValue` und `GM.setValue`. Die Tabdaten enthalten die kurzzeitig nutzbaren Setnummern, Preise und Abrufzeiten. Für die Abfragegrenzen speichert das Script dauerhaft nur Zeitangaben. Es speichert keine Produktseiten. Fehlen die benötigten Funktionen, gelten Cache und Abfragegrenzen innerhalb der einzelnen Seite.
 
