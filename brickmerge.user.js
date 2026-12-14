@@ -2,7 +2,7 @@
 // @name           brickmerge® Prices
 // @name:de        brickmerge® Preise
 // @namespace      https://brickmerge.de/
-// @version        1.28.0
+// @version        1.28.1
 // @license        MIT
 // @description    Shows the lowest brickmerge® price above the shop price
 // @description:de Zeigt den brickmerge®-Bestpreis über dem Shoppreis an
