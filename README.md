@@ -52,10 +52,10 @@ Auf [Google.de](https://www.google.de/search?q=LEGO+42172), Google.at und Google
 
 ### Wie aktuell ist der Preis?
 
-Der Vergleich startet, wenn mindestens die Hälfte des Shoppreises 300 ms lang sichtbar ist. Karten mit Tastaturfokus oder unter dem Mauszeiger haben Vorrang. Beim schnellen Scrollen fallen ausstehende Vergleiche für ausgeblendete Karten weg. Die Listenansicht verwendet die öffentlichen Produktseiten von Brickmerge über die Preisquelle `website`.
+Der Vergleich startet, wenn mindestens die Hälfte des Shoppreises 300 ms lang sichtbar ist. Neue Karten ohne Vergleichspreis haben Vorrang vor Aktualisierungen. Innerhalb beider Gruppen kommen Karten mit Tastaturfokus oder unter dem Mauszeiger zuerst an die Reihe. Beim schnellen Scrollen fallen ausstehende Vergleiche für ausgeblendete Karten weg. Die Listenansicht verwendet die öffentlichen Produktseiten von Brickmerge über die Preisquelle `website`.
 
 * **30 Sekunden ab dem Abruf** können weitere Karten desselben Sets den Preis übernehmen. Die Frist beginnt dabei nicht von vorn. Auch nachgeladene Karten und andere Shop-Tabs profitieren davon.
-* **Beim erneuten Einblenden** einer Karte oder eines Tabs prüft das Script die Frist. Ist sie abgelaufen, verschwindet der alte Preis und das Script fragt ihn erneut ab, sobald die Warteschlange es zulässt.
+* **Beim erneuten Einblenden** einer Karte oder eines Tabs prüft das Script die Frist. Nach Ablauf der Frist bleibt der bisherige Preis sichtbar, während das Script einen neuen abfragt. Bei einem Netzwerkfehler bleibt der letzte Preis stehen. Bestätigt Brickmerge, dass es kein Angebot mehr gibt, entfernt das Script den Preis.
 * **Beim Lesen** bleibt ein durchgehend sichtbarer Preis stehen. Es gibt keine laufenden Aktualisierungen im Hintergrund. Bewege den Mauszeiger über den Vergleichspreis, um Datum und Uhrzeit des Abrufs zu sehen.
 * **Fünf Minuten** wartet das Script bei einem fehlenden Set oder einem bestätigten Set ohne Angebot. Netzwerkfehler lösen stattdessen eine Pause aus. Eine vom Server angeforderte längere Wartezeit hat Vorrang.
 

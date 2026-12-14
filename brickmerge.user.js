@@ -1009,7 +1009,7 @@
       const cardSelector = ".tF2Cxc, .g, .sh-dgr__content, .UC8ZCe, [data-offer-id], .ivg-i, [data-docid]";
       const titleSelector = 'h3, .gkQHve, .tAxDx, [role="heading"], .Q6A6Dc, img[alt]';
       const priceSelector = ".VbBaOe, .a8Pemb, .T14wmb, .lmQWe";
-      let summary, expiry;
+      let summary;
 
       function query() {
         const q = new URLSearchParams(location.search).get("q") || "";
@@ -1037,6 +1037,7 @@
       function onQuote(item, entry) {
         const q = query();
         if (!q || listingSetId("LEGO " + q) !== item.id) return;
+        if (!entry.price) return summary?.remove();
         const root = document.querySelector("#search, #rso") || document.querySelector("main, [role=main]");
         if (!root || root.closest(cardSelector)) return;
         if (!summary?.isConnected) {
@@ -1051,8 +1052,6 @@
         }
         summary.textContent = "LEGO " + item.id.replace(/-1$/, "") + " · brickmerge DE ab " + entry.price;
         summary.title = item.label.title;
-        clearTimeout(expiry);
-        expiry = setTimeout(() => summary.remove(), Math.max(0, entry.expires - Date.now()));
       }
 
       return {
@@ -1280,6 +1279,7 @@
         }`;
 
       function render(item, entry) {
+        item.refresh = false;
         if (item.label?.isConnected && item.fetchedAt === entry.at) return;
         if (!css.isConnected) document.head.append(css);
         const label = item.label || document.createElement("span");
@@ -1311,9 +1311,8 @@
       function enter(item) {
         item.readyAt = performance.now() + dwell;
         item.checkShared = shared;
-        // A continuously visible quote stays readable with its original timestamp.
-        // On return check wall time, even if the browser suspended background timers.
-        if (item.label && !fresh(item.id)?.price) item.label.remove();
+        // Refresh on return only. Keep the last confirmed price until we know more.
+        item.refresh = item.label?.isConnected && !fresh(item.id)?.price;
       }
 
       function schedule() {
@@ -1503,17 +1502,21 @@
           const cached = fresh(item.id);
           if (cached) {
             if (cached.price) render(item, cached);
-            else item.label?.remove();
+            else {
+              item.label?.remove();
+              onQuote?.(item, cached);
+            }
             continue;
           }
-          if (item.label?.isConnected || busy || stopped) continue;
+          if ((item.label?.isConnected && !item.refresh) || busy || stopped) continue;
           const due = item.lookupURL ? Math.max(item.readyAt, nextProduct) :
             item.checkShared ? item.readyAt : Math.max(item.readyAt, slot);
           if (due > now) {
             wakeAt = Math.min(wakeAt, due);
             continue;
           }
-          const priority = item.card.matches(":focus-within") ? 2 : item.card.matches(":hover") ? 1 : 0;
+          const interest = item.card.matches(":focus-within") ? 2 : item.card.matches(":hover") ? 1 : 0;
+          const priority = interest + (item.label?.isConnected ? 0 : 3);
           if (priority > best) {
             best = priority;
             chosen = item;

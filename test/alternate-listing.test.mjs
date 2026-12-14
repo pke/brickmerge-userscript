@@ -263,19 +263,26 @@ test("fresh lookups bypass the browser HTTP cache", async t => {
   assert.equal(await page.evaluate(() => requests[0].nocache), true)
 })
 
-test("an expired price refreshes on viewport re-entry, only after a fresh dwell", async t => {
+test("re-entry keeps the same unmarked price until a fresh response arrives", async t => {
   const page = await open(t, first + '<div style="height:1500px"></div>')
   await tick(page, 300)
   await page.evaluate(() => reply(0))
+  await tick(page, 0)
+  const before = await page.$eval(badge, el => {
+    window.original = el
+    return el.outerHTML
+  })
   await tick(page, 30000)
   await page.evaluate(() => scrollTo(0, 900))
   assert.deepEqual(await tick(page, 1000), ["42229-1"])
   await page.evaluate(() => scrollTo(0, 0))
   assert.deepEqual(await tick(page, 299), ["42229-1"])
-  assert.deepEqual(await labels(page), [])
+  assert.equal(await page.$eval(badge, el => el.outerHTML), before)
   assert.deepEqual(await tick(page, 1), ["42229-1", "42229-1"])
+  assert.equal(await page.$eval(badge, el => el.outerHTML), before)
   await page.evaluate(() => reply(1, 200, "", undefined, "39.99"))
   await tick(page, 0)
+  assert.equal(await page.$eval(badge, el => el === window.original), true)
   assert.equal(await page.$eval(badge, el => el.textContent), "brickmerge 39,99 €")
 })
 
@@ -293,8 +300,53 @@ test("returning to a tab respects the original 30-second deadline, including wit
   await page.evaluate(() => { const clock = Date.now; Date.now = () => clock() + 10000 })
   await show(page)
   assert.deepEqual(await tick(page, 299), ["42229-1"])
-  assert.deepEqual(await labels(page), [])
+  assert.deepEqual(await labels(page), ["42229-1"])
   assert.deepEqual(await tick(page, 1), ["42229-1", "42229-1"])
+})
+
+test("visible cards without a price load before a background refresh", async t => {
+  const page = await open(t, first)
+  await tick(page, 300)
+  await page.evaluate(() => reply(0))
+  await tick(page, 30000)
+  await hide(page)
+  await page.evaluate(html => grid.insertAdjacentHTML("beforeend", html), second)
+  await tick(page, 0)
+  await show(page)
+  assert.deepEqual(await tick(page, 300), ["42229-1", "77242-1"])
+  assert.deepEqual(await labels(page), ["42229-1"])
+  await page.evaluate(() => reply(1))
+  assert.deepEqual(await tick(page, 5000), ["42229-1", "77242-1", "42229-1"])
+  assert.deepEqual(await labels(page), ["42229-1", "77242-1"])
+})
+
+test("a failed refresh leaves the previous quote unchanged without polling", async t => {
+  const page = await open(t, first)
+  await tick(page, 300)
+  await page.evaluate(() => reply(0))
+  await tick(page, 0)
+  const previous = await page.$eval(badge, el => el.outerHTML)
+  await hide(page)
+  await tick(page, 30000)
+  await show(page)
+  await tick(page, 300)
+  await page.evaluate(() => requests[1].onerror())
+  assert.deepEqual(await tick(page, 120000), ["42229-1", "42229-1"])
+  assert.equal(await page.$eval(badge, el => el.outerHTML), previous)
+})
+
+test("a confirmed removal clears a quote after re-entry", async t => {
+  const page = await open(t, first)
+  await tick(page, 300)
+  await page.evaluate(() => reply(0))
+  await tick(page, 30000)
+  await hide(page)
+  await show(page)
+  await tick(page, 300)
+  assert.deepEqual(await labels(page), ["42229-1"])
+  await page.evaluate(() => reply(1, 404))
+  await tick(page, 0)
+  assert.deepEqual(await labels(page), [])
 })
 
 for (const status of [404, 410]) {

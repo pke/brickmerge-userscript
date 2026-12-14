@@ -70,6 +70,22 @@ test("Google deduplicates organic, Shopping, carousel, sponsored and image cards
   assert.equal(await page.$$eval("[data-bm-summary]",els=>els.length),1)
 })
 
+test("Google keeps both the card and the summary after the reuse window closes", async t => {
+  const page = await open(t, googlePaths[0], `<div id="search">${google}</div>`)
+  await page.evaluate(() => {
+    const schedule = window.setTimeout
+    window.expired = new Promise(resolve => {
+      window.setTimeout = (fn, delay) => delay > 29000
+        ? schedule(() => { fn(); schedule(resolve, 10) }, 100)
+        : schedule(fn, delay)
+    })
+  })
+  await check(page)
+  await page.evaluate(() => window.expired)
+  assert.equal(await page.$$eval("[data-bm-summary], [data-bm-listing]", els => els.length), 2)
+  assert.equal(await page.evaluate(() => lookups.length), 1)
+})
+
 test("Google never uses a bare query or an unrelated result as a set ID",async t=>{
   const page=await open(t,"www.google.com/search?q=PLZ+42172",google)
   await new Promise(resolve=>setTimeout(resolve,480))
