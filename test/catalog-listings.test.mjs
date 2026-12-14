@@ -64,7 +64,8 @@ test("Google deduplicates organic, Shopping, carousel, sponsored and image cards
     ${google.replace(product,"LEGO 42172").replace("lego-42172","lego-42174")}</div>`)
   await check(page,5)
   const text=await page.$$eval(badge,els=>els.map(e=>e.textContent))
-  assert.match(text[1],/Bestpreis/)
+  assert.match(text[1],/gleicher Preis/)
+  assert.equal(await page.$$eval(badge, els => els[1].querySelector("small")?.textContent), "gleicher Preis")
   assert.match(text[2],/4,99.*unter/)
   assert.match(text[3],/10,00/)
   assert.deepEqual(await page.evaluate(()=>reads),[])
@@ -189,8 +190,8 @@ test("Image labels stay inside the image and the summary spans the results grid"
   await check(page)
   const metrics = await page.evaluate(() => {
     const rect = selector => document.querySelector(selector).getBoundingClientRect()
-    return [rect("[data-bm-listing]").bottom <= rect("img").bottom,
-      rect("[data-bm-summary]").width >= 180, rect(".Q6A6Dc").top >= rect("img").bottom]
+    return [rect("[data-bm-listing]").bottom <= rect(".ivg-i img").bottom,
+      rect("[data-bm-summary]").width >= 180, rect(".Q6A6Dc").top >= rect(".ivg-i img").bottom]
   })
   assert.deepEqual(metrics, [true, true, true])
 })

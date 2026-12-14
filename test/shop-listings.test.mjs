@@ -37,7 +37,7 @@ async function open(t, path, markup) {
   return page
 }
 
-async function check(page, id, label = "brickmerge", count = 1, inLink = false) {
+async function check(page, id, label = "Bestpreis:", count = 1, inLink = false) {
   await page.waitForFunction(() => requests.length)
   assert.deepEqual(await page.evaluate(() => requests.map(r => [r.url, r.anonymous])),
     [["https://brickmerge-userscript.hypermedia.rocks/lowest/" + id + "-1", true]])
@@ -46,6 +46,7 @@ async function check(page, id, label = "brickmerge", count = 1, inLink = false) 
   assert.deepEqual(await page.$$eval(badge, els => els.map(el =>
     [el.dataset.bmListing, el.textContent, !!el.closest("a")])),
     Array(count).fill([id + "-1", label + " 15,99 €", inLink]))
+  assert.equal(await page.$("a [data-bm-listing] a, button [data-bm-listing] a"), null)
   assert.equal(await page.$(".brickmerge-price"), null)
 }
 
@@ -106,7 +107,7 @@ test("Toymi skips bundles, inserts a late result and reuses the price on a dupli
     ${card("LEGO 42233", "https://example.org/LEGO-42233")}</div>`)
   await page.evaluate(html => document.querySelector("#product-list").insertAdjacentHTML("beforeend", html),
     card("LEGO® 42233 Technic").repeat(2))
-  await check(page, "42233", "brickmerge", 2)
+  await check(page, "42233", "Bestpreis:", 2)
   await page.evaluate(() => { document.querySelector(".productbox:last-child .productbox-price span").firstChild.data = "–" })
   await page.waitForFunction(() => document.querySelectorAll("[data-bm-listing]").length === 1)
 })
@@ -119,7 +120,7 @@ test("Kleinanzeigen compares only an unambiguous priced offer and labels the new
     `<div id="srchrslt-adtable">${ad("Suche LEGO 42110")}${ad("LEGO 1234 42110 Teile", "lego-1234-42110")}${ad("LEGO 42110 nur OVP")}${ad("LEGO 42110 Bauanleitung")}
     ${ad("LEGO 42110 + 42126")}${ad("LEGO 42110", "lego-42110", "VB")}${ad("LEGO 42110", "lego-42126")}
     ${ad("LEGO 42110", "lego-42110", "30 €", "4242")}${ad("Gebraucht Lego Technic 42110")}</div>`)
-  await check(page, "42110", "brickmerge neu")
+  await check(page, "42110", "Neupreis:")
   await page.evaluate(() => document.querySelector("article:last-child").dataset.adid = "987")
   await page.waitForSelector(badge, { hidden: true })
 })
@@ -138,7 +139,7 @@ test("Kleinanzeigen reuses a quote for duplicate ads and prices the next set sep
     "https://brickmerge-userscript.hypermedia.rocks/lowest/42110-1", "https://brickmerge-userscript.hypermedia.rocks/lowest/42126-1",
   ])
   assert.deepEqual(await page.$$eval(badge, els => els.map(el => el.textContent)), [
-    "brickmerge neu 11,99 €", "brickmerge neu 11,99 €", "brickmerge neu 22,99 €",
+    "Neupreis: 11,99 €", "Neupreis: 11,99 €", "Neupreis: 22,99 €",
   ])
 })
 
@@ -158,7 +159,7 @@ for (const path of ["suche/lego/", "spielzeug/bausaetze/bausteine/?marke=lego&s=
         price.innerHTML = '<div slot="pricing-data"><span>42,53 €</span><span>UVP 59,99 €</span></div>'
       }
     })
-    await check(page, "42212", "brickmerge", 2)
+    await check(page, "42212", "Bestpreis:", 2)
     assert.equal(await page.$eval(badge, el => el.nextElementSibling.className), "reptile-pricing-item")
     await page.evaluate(() => { document.querySelector("article:last-child .reptile-product-brand").firstChild.data = "Other" })
     await page.waitForFunction(() => document.querySelectorAll("[data-bm-listing]").length === 1)
@@ -218,8 +219,8 @@ for (const [path, grid, item] of [
 ]) {
   test(path + " uses the offer and rejects conflicting product links", async t => {
     const page = await open(t, path, `<div ${grid}>${item.replace("42207", "42110")}${item}</div>`)
-    await check(page, "42207", path.startsWith("www.alza.at/") ? "brickmerge DE" : "brickmerge")
-    await page.evaluate(() => { [...document.links].at(-1).href = "https://example.com/lego-42207/" })
+    await check(page, "42207", path.startsWith("www.alza.at/") ? "Bestpreis DE:" : "Bestpreis:")
+    await page.evaluate(() => { [...document.links].filter(link => !link.closest("[data-bm-listing]")).at(-1).href = "https://example.com/lego-42207/" })
     await page.waitForSelector(badge, { hidden: true })
   })
 }
@@ -230,7 +231,7 @@ test("Smyths reads a split amount and excludes the shop ID and crossed-out price
     <div><div><span class="text-price-lg">${price}</span><span>,99€</span></div><s>159 €</s></div></a>`
   const page = await open(t, "www.smythstoys.com/de/de-de/search?text=lego",
     `<div id="plp-content">${item("42241", "119")}${item("42242", "109")}</div>`)
-  await check(page, "42242", "brickmerge", 1, true)
+  await check(page, "42242", "Bestpreis:", 1, true)
   await page.evaluate(() => { document.querySelector("#plp-content a:last-child").href = "/other" })
   await page.waitForSelector(badge, { hidden: true })
 })
@@ -259,7 +260,7 @@ for (const category of [true, false]) {
       card("LEGO 42110 Bauanleitung") + card("LEGO 42110 nur der Karton") +
       card("LEGO 12345", "EUR 3,00 bis EUR 6,00") + card("LEGO 42110 42112") +
       card("LEGO Technic Mercedes-Benz Arocs 3245 42043 LKW Kran 2793 Teile"))
-    await check(page, "42043", "brickmerge neu")
+    await check(page, "42043", "Neupreis:")
   })
 }
 
@@ -268,7 +269,7 @@ test("MyToys on OTTO waits for the retail price, even when an RRP is present", a
     <div class="reco_cinema__brand">LEGO®</div><div class="reco_cinema__name">Welpe (43269)</div>
     <ofc-pricing-item-v1 data-testid="pricing_item" suggested-retail-price="13999" style="display:block;height:18px"></ofc-pricing-item-v1></a>`)
   await page.evaluate(() => document.querySelector("[data-testid]").setAttribute("retail-price", "9299"))
-  await check(page, "43269", "brickmerge", 1, true)
+  await check(page, "43269", "Bestpreis:", 1, true)
   await page.evaluate(() => document.querySelector("[data-testid]").removeAttribute("retail-price"))
   await page.waitForSelector(badge, { hidden: true })
 })

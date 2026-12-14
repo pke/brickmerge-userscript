@@ -88,7 +88,7 @@ test("only unambiguous Alternate sets qualify, including the mosaic's joined tit
     requests[0].method, requests[0].anonymous, requests[0].url,
     document.querySelectorAll("a a, .brickmerge-price").length,
     document.querySelector("[data-bm-listing]").textContent
-  ]), ["GET", true, "https://brickmerge-userscript.hypermedia.rocks/lowest/10358-2", 0, "brickmerge 43,55 €"])
+  ]), ["GET", true, "https://brickmerge-userscript.hypermedia.rocks/lowest/10358-2", 0, "Bestpreis: 43,55 €"])
 })
 
 test("skips offscreen and briefly visible prices, then loads after scrolling stops", async t => {
@@ -315,6 +315,8 @@ test("re-entry keeps the same unmarked price until a fresh response arrives", as
   await tick(page, 0)
   const before = await page.$eval(badge, el => {
     window.original = el
+    window.originalLogo = el.querySelector("img")
+    window.originalAmount = el.querySelector("strong")
     return el.outerHTML
   })
   await tick(page, 30000)
@@ -327,8 +329,9 @@ test("re-entry keeps the same unmarked price until a fresh response arrives", as
   assert.equal(await page.$eval(badge, el => el.outerHTML), before)
   await page.evaluate(() => reply(1, 200, "", undefined, "39.99"))
   await tick(page, 0)
-  assert.equal(await page.$eval(badge, el => el === window.original), true)
-  assert.equal(await page.$eval(badge, el => el.textContent), "brickmerge 39,99 €")
+  assert.equal(await page.$eval(badge, el => el === window.original &&
+    el.querySelector("img") === originalLogo && el.querySelector("strong") === originalAmount), true)
+  assert.equal(await page.$eval(badge, el => el.textContent), "Bestpreis: 39,99 €")
 })
 
 test("returning to a tab respects the original 30-second deadline, including with suspended timers", async t => {

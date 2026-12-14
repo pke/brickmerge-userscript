@@ -67,7 +67,7 @@ for (const host of ["mediamarkt", "saturn"]) {
     await page.waitForSelector(badge)
     assert.deepEqual(await page.$$eval(badge, els => els.map(el =>
       [el.textContent, el.nextElementSibling.dataset.test, !!el.closest("a")])),
-      [["brickmerge 15,99 €", "cofr-price mms-price", false]])
+      [["Bestpreis: 15,99 €", "cofr-price mms-price", false]])
   })
 
   test(host + " category supports marketplace cards, late prices, duplicates and changing links", async t => {

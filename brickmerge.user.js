@@ -210,7 +210,7 @@
       };
 
     const style = `
-     .brickmerge-price {
+     .brickmerge-banner {
        background-color: #b00 !important;
        color: #fff !important;
        display: block !important;
@@ -222,26 +222,48 @@
        margin: 0.5rem 0 !important;
        padding: 0.3rem 0.5rem !important;
      }
-     .brickmerge-price a {
+     .brickmerge-banner > span {
+       display: inline-block;
+       vertical-align: middle;
+       max-width: 100%;
+     }
+     .brickmerge-banner strong, .brickmerge-banner a {
+       display: inline !important;
+       font: inherit !important;
+       white-space: nowrap !important;
        color: #fff !important;
        font-weight: bold !important;
+     }
+     .brickmerge-banner a {
        text-decoration: underline !important;
      }
-     .brickmerge-price a:hover {
+     .brickmerge-banner a:hover {
        text-decoration: none !important;
      }
-     .brickmerge-price img {
-       height: 16px;
-       display: inline;
+     .brickmerge-banner img {
+       height: 16px !important;
+       width: 85px !important;
+       max-width: 100% !important;
+       object-fit: contain;
+       display: inline-block !important;
+       font: 10px/1 system-ui, sans-serif !important;
        vertical-align: middle;
        margin-right: 0.3rem;
      }
-     .brickmerge-price img.small {
-       width: 16px;
+     .brickmerge-banner img.small {
+       width: 16px !important;
      }
      .brickmerge-price:has(+ [data-test="mms-product-price"]) {
        margin-inline-start: auto !important;
      }`;
+
+    function ensureBannerStyle() {
+      if (document.querySelector("head style.brickmerge")) return;
+      const css = document.createElement("style");
+      css.className = "brickmerge";
+      css.textContent = style;
+      document.head.append(css);
+    }
 
     const logo = `https://raw.githubusercontent.com/pke/brickmerge-userscript/master/public/images/brickmerge.svg`;
 
@@ -364,7 +386,7 @@
           '.a-price:not(.a-text-price, [data-a-strike="true"], [data-a-color="secondary"])',
         attributes: ["href", "data-asin", "aria-label", "data-a-color", "data-a-strike", "data-cy"],
         setId: amazonSetId, place: placeAmazonPrice,
-        priceLabel: hostname === "www.amazon.de" ? "brickmerge" : "brickmerge DE",
+        priceLabel: hostname === "www.amazon.de" ? "Bestpreis" : "Bestpreis DE",
       });
       return;
     }
@@ -475,27 +497,34 @@
       }
     }
 
-    function makeBox({ title, price, href, icon, iconClass }) {
+    function makeBox(offer) {
       const box = document.createElement("div");
       box.className = "brickmerge-price";
       box.setAttribute("role", "status");
+      renderBanner(box, offer);
+      return box;
+    }
+
+    function renderBanner(box, { title, price, href, icon, iconClass }) {
+      box.classList.add("brickmerge-banner");
+      box.replaceChildren();
       if (icon) {
         const image = document.createElement("img");
         image.src = icon;
-        image.alt = "";
+        image.alt = "brickmerge";
         if (Array.isArray(iconClass)) image.className = iconClass.join(" ");
         box.append(image);
       }
-      box.append(title + ": ");
-      if (href) {
-        const link = document.createElement("a");
-        link.href = href;
-        link.textContent = price;
-        box.append(link);
-      } else {
-        box.append("...");
-      }
-      return box;
+      const caption = document.createElement("span");
+      caption.textContent = title + ": ";
+      box.append(caption);
+      if (!price) return caption.append("...");
+      // Never nest links inside the shop's own link or button.
+      const amount = document.createElement(href ? "a" : "strong");
+      if (href) amount.href = href;
+      amount.textContent = price;
+      caption.append(amount);
+      return amount;
     }
 
     const adapter = priceAdapters[detailPriceSource];
@@ -562,12 +591,7 @@
         active?.box.remove();
         return;
       }
-      if (!document.querySelector("head style.brickmerge")) {
-        const css = document.createElement("style");
-        css.className = "brickmerge";
-        css.textContent = style;
-        document.head.append(css);
-      }
+      ensureBannerStyle();
       const firstLookup = !active;
       if (firstLookup) active = { id, box: makeBox({ title: "Bestpreis wird geladen" }) };
       active.anchor = anchor;
@@ -621,7 +645,7 @@
       // The entire card is already a link. Keep it clickable, including the comparison.
       const left = card.querySelector(".card-footer .last-column.g-0 > .col:first-child");
       if (left && !left.children.length && !left.textContent.trim()) {
-        label.style.marginBottom = "1.4rem";
+        label.style.setProperty("margin-bottom", "1.4rem", "important");
         left.append(label);
       } else {
         const column = price.parentElement;
@@ -732,7 +756,7 @@
       }
       if (selectors === thalia && (path === "/suche" || path.startsWith("/kategorie/"))) {
         return grid("main", ".tm-produktliste__eintrag", "a.tm-produkt-link, .tm-badges__badge", ".tm-preis-wrapper__verkaufspreis", {
-          priceLabel: hostname === "www.thalia.at" ? "brickmerge DE" : "brickmerge",
+          priceLabel: hostname === "www.thalia.at" ? "Bestpreis DE" : "Bestpreis",
           identify(card) {
             const link = card.querySelector("a.tm-produkt-link");
             if (link?.origin !== location.origin || !/^\/shop\/home\/artikeldetails\/A\d+/.test(link.pathname)) return;
@@ -745,7 +769,7 @@
       }
       if (selectors === alza && (path === "/search.htm" || /^\/spielzeug\/lego-[^/]+\/\d+\.htm$/.test(path))) {
         return grid("#boxes", ".browsingitem", "a.name", ".js-price-box__primary-price__value", {
-          priceLabel: hostname === "www.alza.at" ? "brickmerge DE" : "brickmerge",
+          priceLabel: hostname === "www.alza.at" ? "Bestpreis DE" : "Bestpreis",
           identify(card, link) {
             const slug = /^\/spielzeug\/(lego-.+)-d\d+\.htm$/i.exec(link.pathname)?.[1];
             if (slug) return linkedSetId(link, link.textContent.trim(), slug);
@@ -813,7 +837,7 @@
       if (hostname === "www.ebay.de" && !path.startsWith("/itm/")) {
         return grid("body", ".s-card, .su-item-card", "a.s-card__link .s-card__title, a.su-item-card__title",
           ".s-card__price, .su-item-card__price", {
-            priceLabel: "brickmerge neu", identify: ebaySetId,
+            priceLabel: "Neupreis", identify: ebaySetId,
             hasPrice: price => /^(?:EUR\s*[1-9][\d.,]*|[1-9][\d.,]*\s*€)$/.test(price.textContent.trim()),
             place: (card, price, label) => price.parentElement.before(label),
           });
@@ -874,7 +898,7 @@
           itemSelector: "#srchrslt-adtable article[data-adid]",
           titleSelector: ':is(h2,h3) a[href*="/s-anzeige/"]',
           priceSelector: "p.text-secondary, .aditem-main--middle--price-shipping--price",
-          attributes: ["href", "data-adid"], identify: classifiedSetId, priceLabel: "brickmerge neu",
+          attributes: ["href", "data-adid"], identify: classifiedSetId, priceLabel: "Neupreis",
           place: (card, price, label) => (price.parentElement.matches(".flex") ? price.parentElement : price).before(label),
         };
       }
@@ -925,7 +949,7 @@
         rootSelector: "body", cardSelector, itemSelector: cardSelector, priceSelector,
         titleSelector: titleSelector + ", .jacob-article-manufacturer-number",
         attributes: ["href", "title", "alt", "hidden", "aria-hidden", "data-product-id"],
-        priceLabel: /\.(at|lu)$/.test(host) ? "brickmerge DE" : "brickmerge",
+        priceLabel: /\.(at|lu)$/.test(host) ? "Bestpreis DE" : "Bestpreis",
         place: (card, price, label) => price.after(label),
         resolveProduct: lookup?.resolve,
         readCard(card) {
@@ -1005,9 +1029,9 @@
     function priceDifference(cents, reference) {
       const base = euroCents(reference);
       if (!cents || !base) return "";
-      if (cents === base) return " · Bestpreis";
+      if (cents === base) return "gleicher Preis";
       const amount = (Math.abs(cents - base) / 100).toLocaleString("de-DE", { style: "currency", currency: "EUR" });
-      return " · " + amount + (cents < base ? " unter bm" : " über bm");
+      return amount + (cents < base ? " unter bm" : " über bm");
     }
 
     function googleListing() {
@@ -1055,14 +1079,16 @@
             root.closest("#rcnt").before(summary);
           } else root.prepend(summary);
         }
-        summary.textContent = "LEGO " + item.id.replace(/-1$/, "") + " · brickmerge DE ab " + entry.price;
+        renderBanner(summary, {
+          title: "LEGO " + item.id.replace(/-1$/, "") + " · Bestpreis DE", price: entry.price, icon: logo,
+        });
         summary.title = item.label.title;
       }
 
       return {
         rootSelector: "body", cardSelector, itemSelector: cardSelector, titleSelector,
         attributes: ["href", "alt", "data-offer-id", "data-docid", "aria-hidden", "hidden"],
-        priceSelector: priceSelector + ", span", priceLabel: "brickmerge DE",
+        priceSelector: priceSelector + ", span", priceLabel: "Bestpreis DE",
         readCard, onQuote,
         ownsOverlay(card, hit) {
           // Shopping places the click target over its visual card, as a sibling.
@@ -1241,7 +1267,7 @@
 
     function startListing({
       rootSelector, headerSelector, cardSelector, itemSelector,
-      titleSelector, priceSelector, attributes, setId, place, priceLabel = "brickmerge",
+      titleSelector, priceSelector, attributes, setId, place, priceLabel = "Bestpreis",
       readCard, resolveProduct, onQuote, onNavigate, ownsOverlay,
     }) {
       const badge = "[data-bm-listing]";
@@ -1260,48 +1286,66 @@
 
       const css = document.createElement("style");
       css.textContent = `
-        [data-bm-summary], [data-bm-listing] {
-          display: block;
-          box-sizing: border-box;
-          white-space: normal;
-          width: fit-content;
-          max-width: 100%;
-          margin-inline-end: .25rem;
-          padding: .1rem .25rem;
-          border-radius: .25rem;
-          font: 600 .8125rem/1.35 system-ui, sans-serif;
-          color: #830020;
-          background: #ffeaef;
+        [data-bm-listing].brickmerge-banner {
+          margin: 3px .25rem 3px 0 !important;
+          padding: 3px 6px !important;
           pointer-events: auto;
         }
+        [data-bm-listing] img {
+          width: 68px !important; height: 13px !important;
+        }
+        [data-bm-listing] > small {
+          display: block; font: 500 12px/1.4 system-ui, sans-serif; color: inherit;
+        }
+        /* Leave the shop price visible in Alternate's fixed-height rows. */
+        a.productBox [data-bm-listing] {
+          margin-block: 0 !important;
+          padding-block: 0 !important;
+        }
         a[data-bm-summary] {
-          margin: 8px 16px; padding: 6px 10px; text-decoration: underline;
+          margin: 8px 16px !important; text-decoration: underline;
           grid-column: 1 / -1; max-width: calc(100% - 32px); justify-self: start;
         }
         [data-bm-listing][data-bm-image] {
           position: absolute; inset: 4px auto auto 4px; max-width: calc(100% - 8px);
-          z-index: 1; pointer-events: none; line-height: 1.25;
+          z-index: 1; pointer-events: none;
+          font-size: 12px !important; line-height: 1.2 !important;
+          margin: 0 !important; padding-block: 1px !important;
         }
-        #search [data-bm-listing], [data-test="mms-cofr-product-card"] [data-bm-listing] { font-size: 13px; margin: 3px 0; padding: 2px 5px; }
+        [data-bm-image] img {
+          width: 60px !important; height: 12px !important;
+        }
         /* Wrap below the shop price in the narrow desktop price column. */
         @media (min-width: 768px) and (max-width: 1199px) {
-          .listing [data-bm-listing] { order: 3; margin-inline-end: 0; }
-        }
-        @media (prefers-color-scheme: dark) {
-          a[data-bm-summary], [data-bm-listing] { color: #ffd5df; background: #500d1e; }
+          .listing [data-bm-listing] { order: 3; margin-inline-end: 0 !important; }
         }`;
 
       function render(item, entry) {
         item.refresh = false;
         if (item.label?.isConnected && item.fetchedAt === entry.at) return;
+        ensureBannerStyle();
         if (!css.isConnected) document.head.append(css);
         const label = item.label || document.createElement("span");
         item.label = label;
         item.fetchedAt = entry.at;
         label.dataset.bmListing = item.id;
-        label.textContent = priceLabel + " " + entry.price + priceDifference(item.cents, entry.price);
         label.title = "Brickmerge · Abgerufen am " + new Date(entry.at).toLocaleString("de-DE");
         if (!label.isConnected) place(item.card, item.price, label);
+        if (!item.amount) {
+          const interactive = label.closest('a, button, [role="button"], [role="link"], [data-bm-image]');
+          item.amount = renderBanner(label, {
+            title: priceLabel, price: entry.price, icon: logo,
+            href: interactive ? undefined : websiteUrl(item.id),
+          });
+          if (item.cents) {
+            item.difference = document.createElement("small");
+            label.append(item.difference);
+          }
+        } else {
+          // Keep the link and its keyboard focus when a new quote arrives.
+          item.amount.textContent = entry.price;
+        }
+        if (item.difference) item.difference.textContent = priceDifference(item.cents, entry.price);
         onQuote?.(item, entry);
       }
 

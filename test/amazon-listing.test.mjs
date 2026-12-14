@@ -57,8 +57,41 @@ test("Amazon.de search paths are enabled and identical sets share the comparison
   await page.waitForFunction(() => document.querySelectorAll("[data-bm-listing]").length === 2)
   assert.deepEqual(await page.$$eval(badge, labels => labels.map(el =>
     [el.dataset.bmListing, el.textContent, el.previousElementSibling.tagName, !!el.closest("a")])),
-    Array(2).fill(["42223-1", "brickmerge 43,55 €", "A", false]))
+    Array(2).fill(["42223-1", "Bestpreis: 43,55 €", "A", false]))
   assert.equal(await page.evaluate(() => requests.length), 1)
+})
+
+test("three-digit prices fit on one line in the Amazon four-column grid", async t => {
+  const page = await open(t, '<div style="width:230px">' + card("LEGO 42172") + '</div>')
+  await requested(page, "42172-1")
+  await page.evaluate(() => requests[0].onload({status: 200, responseText: quote(requests[0].url, "293.98")}))
+  await page.waitForSelector(badge)
+  const metrics = await page.$eval(badge, el => {
+    const rect = el.getBoundingClientRect()
+    const price = el.querySelector("a").getBoundingClientRect()
+    const logo = el.querySelector("img").getBoundingClientRect()
+    return [rect.width <= 230, price.right <= rect.right, price.top < logo.bottom && price.bottom > logo.top]
+  })
+  assert.deepEqual(metrics, [true, true, true])
+})
+
+test("narrow results show the detail banner, logo and linked price without clipping either theme", async t => {
+  const page = await open(t, '<div style="width:160px">' + card("LEGO 42223") + '</div>')
+  await requested(page, "42223-1")
+  await page.evaluate(() => reply())
+  await page.waitForSelector(badge)
+  for (const value of ["light", "dark"]) {
+    await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value }])
+    const result = await page.$eval(badge, el => {
+      const css = getComputedStyle(el)
+      const image = el.querySelector("img")
+      const link = el.querySelector("a")
+      return [css.backgroundColor, css.color, css.fontSize, image?.src.endsWith("/brickmerge.svg"),
+        link?.href, link?.textContent, el.scrollWidth <= el.clientWidth, el.clientWidth <= 160]
+    })
+    assert.deepEqual(result, ["rgb(187, 0, 0)", "rgb(255, 255, 255)", "14px", true,
+      "https://www.brickmerge.de/42223-1", "43,55 €", true, true])
+  }
 })
 
 test("Amazon skips accessories, ambiguous IDs, carousels, mismatched links and reference prices", async t => {
@@ -122,7 +155,7 @@ for (const [domain, path, title, accessory] of [
     await page.waitForSelector(badge)
     assert.deepEqual(await page.$$eval(badge, labels => labels.map(el =>
       [el.textContent, el.parentElement.parentElement === grid.lastElementChild, !!el.closest("a")])),
-      [["brickmerge DE 43,55 €", true, false]])
+      [["Bestpreis DE: 43,55 €", true, false]])
   })
 }
 
