@@ -131,7 +131,7 @@ Die frühere MyToys-Adresse führt zu [MyToys bei OTTO](https://www.otto.de/myto
 
 ## Tests
 
-Die Tests verwenden lokale Shopseiten und Preisantworten. Sie benötigen keinen Brickmerge-Schlüssel. Für den ersten Lauf im Projektverzeichnis werden die Testbrowser einmalig installiert.
+Die Tests verwenden lokale Shopseiten und Preisantworten. Sie benötigen keinen Brickmerge-Schlüssel. Für die gesamte Testsuite empfiehlt sich Node.js 24 oder 26 mit Yarn Classic. Vor dem ersten Lauf im Projektverzeichnis werden die Testbrowser einmalig installiert.
 
 ```sh
 yarn install --frozen-lockfile
