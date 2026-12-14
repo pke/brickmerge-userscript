@@ -16,6 +16,6 @@
     "@cliqz/adblocker-puppeteer": "1.26.12",
     "@duckduckgo/autoconsent": "1.0.8",
     "pngjs": "7.0.0",
-    "puppeteer": "25.8.0"
+    "puppeteer": "25.19.0"
   }
 }
