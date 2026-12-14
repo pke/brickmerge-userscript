@@ -10,7 +10,6 @@
     "docs:check": "node --test test/docs.test.mjs"
   },
   "dependencies": {
-    "cheerio": "1.0.0-rc.12",
     "semver": "^7.5.4"
   },
   "devDependencies": {
